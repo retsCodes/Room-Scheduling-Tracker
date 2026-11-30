@@ -1,1 +1,1 @@
-{"functions":{"api/*.php":{"runtime":"vercel-php@0.7.0"}},"rewrites":[{"destination":"/api/index.php","source":"/(.*)"}]}
+{"functions":{"api/*.php":{"runtime":"vercel-php@0.7.4"}},"rewrites":[{"destination":"/api/index.php","source":"/(.*)"}]}
