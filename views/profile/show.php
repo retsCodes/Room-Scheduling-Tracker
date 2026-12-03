@@ -1,4 +1,4 @@
-<h1><?= \App\Core\Auth::isAdmin() ? 'Admin Profile' : 'User Profile' ?></h1>
+<h1><?= \App\Core\Auth::isAdminMode() ? 'Admin Profile' : 'User Profile' ?></h1>
 <p class="muted">Your account details - only an admin can change your role.</p>
 
 <div class="grid-2">

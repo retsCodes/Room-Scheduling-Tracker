@@ -78,13 +78,13 @@ function view(string $name, array $data = []): void
         echo 'View not found: ' . htmlspecialchars($name);
         return;
     }
-    ob_start();
-    require $viewFile;
-    $content = ob_get_clean();
     $layout = $data['layout'] ?? null;
     if ($layout === 'admin' && Auth::isAdmin()) {
         $_SESSION['admin_mode'] = 1;
     }
+    ob_start();
+    require $viewFile;
+    $content = ob_get_clean();
     $useAdminLayout = $layout === 'admin'
         || (!empty($_SESSION['admin_mode']) && Auth::isAdmin());
     require __DIR__ . '/views/layouts/' . ($useAdminLayout ? 'admin' : 'main') . '.php';

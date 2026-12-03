@@ -12,5 +12,5 @@
   require __DIR__ . '/../maps/_interactive_map.php';
 ?>
 <?php else: ?>
-<section class="card"><p class="muted">No floor maps yet.<?php if (\App\Core\Auth::isAdmin()): ?> <a href="<?= url('maps/create') ?>">Create the first map</a>.<?php endif; ?></p></section>
+<section class="card"><p class="muted">No floor maps yet.<?php if (\App\Core\Auth::isAdminMode()): ?> <a href="<?= url('maps/create') ?>">Create the first map</a>.<?php endif; ?></p></section>
 <?php endif; ?>

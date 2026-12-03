@@ -91,7 +91,7 @@ $canBook = \App\Core\Auth::canBook();
       </div>
       <ul class="clean-list search-results" id="search-results" style="margin-top:.5rem"></ul>
     </div>
-    <?php if (!empty($show_editor_link) && \App\Core\Auth::isAdmin()): ?>
+    <?php if (!empty($show_editor_link) && \App\Core\Auth::isAdminMode()): ?>
     <div class="card">
       <h3>Admin</h3>
       <a class="btn btn-primary" href="<?= url('maps/' . (int) $map['map_id'] . '/editor') ?>">✏️ Edit this map →</a>

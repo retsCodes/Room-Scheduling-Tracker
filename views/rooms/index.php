@@ -3,7 +3,7 @@
   <div>
     <h1>🏫 All Rooms</h1>
   </div>
-  <?php if (\App\Core\Auth::isAdmin()): ?><a class="btn btn-primary" href="<?= url('rooms/create') ?>">+ New room</a><?php endif; ?>
+  <?php if (\App\Core\Auth::isAdminMode()): ?><a class="btn btn-primary" href="<?= url('rooms/create') ?>">+ New room</a><?php endif; ?>
 </div>
 
 <?php

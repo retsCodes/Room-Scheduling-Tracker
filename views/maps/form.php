@@ -38,7 +38,7 @@
   <button class="btn btn-primary" type="submit"><?= $map ? 'Save changes' : 'Create map' ?></button>
   <a class="btn" href="<?= $map ? url('maps/' . (int) $map['map_id']) : url('maps') ?>">Cancel</a>
 </form>
-<?php if ($map && \App\Core\Auth::isAdmin()): ?>
+<?php if ($map && \App\Core\Auth::isAdminMode()): ?>
 <form method="post" action="<?= url('maps/' . (int) $map['map_id'] . '/delete') ?>" class="card form danger-zone" data-confirm="Delete this map and all its rooms? This cannot be undone.">
   <?= csrf_field() ?>
   <button class="btn btn-danger" type="submit">Delete map</button>

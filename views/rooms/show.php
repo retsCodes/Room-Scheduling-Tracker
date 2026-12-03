@@ -36,7 +36,7 @@ $barClass = function ($o) {
   <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
     <span class="muted"><?= e($room['room_name']) ?> · <?= e(ordinal((int) $room['floor_number'])) ?> Floor</span>
     <?php if (\App\Core\Auth::canBook()): ?><a class="btn btn-primary" href="<?= url('schedules/create?room_id=' . (int) $room['room_id']) ?>">+ Add Reserve</a><?php endif; ?>
-    <?php if (\App\Core\Auth::isAdmin()): ?><a class="btn" href="<?= url('rooms/' . (int) $room['room_id'] . '/edit') ?>">Edit room</a><?php endif; ?>
+    <?php if (\App\Core\Auth::isAdminMode()): ?><a class="btn" href="<?= url('rooms/' . (int) $room['room_id'] . '/edit') ?>">Edit room</a><?php endif; ?>
   </div>
 </div>
 
@@ -53,7 +53,7 @@ $barClass = function ($o) {
   <section class="card rd-left">
     <?php if (!empty($room['room_image'])): ?>
       <img class="room-photo" src="<?= e(img_url($room['room_image'], 'uploads/rooms')) ?>" alt="Photo of <?= e($room['room_name']) ?>">
-    <?php elseif (\App\Core\Auth::isAdmin()): ?>
+    <?php elseif (\App\Core\Auth::isAdminMode()): ?>
       <div class="photo-placeholder">
         <p class="muted" style="margin:0">🖼️ No photo yet</p>
         <p style="margin:.4rem 0 0"><a href="<?= url('rooms/' . (int) $room['room_id'] . '/edit') ?>">Add a photo of this room →</a></p>
@@ -89,7 +89,7 @@ $barClass = function ($o) {
     <?php if (!empty($room['room_description'])): ?><p class="muted" style="margin-top:1rem"><?= e($room['room_description']) ?></p><?php endif; ?>
     <div class="panel-actions">
       <a class="btn" href="<?= url('maps/' . (int) $room['map_id']) ?>">View floor map →</a>
-      <?php if (\App\Core\Auth::isAdmin()): ?><span class="muted">Shape: <?= e($room['shape_type']) ?></span><?php endif; ?>
+      <?php if (\App\Core\Auth::isAdminMode()): ?><span class="muted">Shape: <?= e($room['shape_type']) ?></span><?php endif; ?>
     </div>
   </section>
 

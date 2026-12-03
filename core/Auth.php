@@ -34,6 +34,15 @@ final class Auth
         return self::role() === 'admin';
     }
 
+    // Admin view is on when the admin opened an admin page (or /admin) and
+    // has not gone back to the user view (/ clears the flag). An admin on
+    // the user view sees the same controls as a teacher: they can book,
+    // but admin-only controls stay hidden until they switch to admin view.
+    public static function isAdminMode(): bool
+    {
+        return self::isAdmin() && !empty($_SESSION['admin_mode']);
+    }
+
     
     public static function canBook(): bool
     {
