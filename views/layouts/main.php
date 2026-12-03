@@ -21,37 +21,40 @@ if ($current === '') {
 }
 ?>
 <?php if ($loggedIn): ?>
+<?php $username = \App\Core\Auth::user()['username'] ?? ''; $roleLabel = \App\Core\Auth::role() ?? ''; if ($roleLabel === 'officer') { $roleLabel = 'org officer'; } ?>
+<header class="web-header">
+  <div class="web-header-left">
+    <button type="button" class="hamburger" id="sidebar-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <a class="brand" href="<?= url('') ?>"><span class="brand-mark">R</span><span class="brand-text">Room Scheduling Tracker</span></a>
+  </div>
+  <div class="web-header-right">
+    <span class="header-date muted"><?= e(date('l, F j, Y')) ?></span>
+    <span class="header-user"><span class="avatar-initial"><?= e(strtoupper(substr($username, 0, 1))) ?></span><span class="header-user-text"><?= e($username) ?> <small><?= e($roleLabel) ?></small></span></span>
+    <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit">⇦ Log out</button></form>
+  </div>
+</header>
 <div class="app-shell">
   <aside class="sidebar">
-    <a class="brand" href="<?= url('') ?>"><span class="brand-mark">R</span> Room Scheduling<br>Tracker</a>
     <nav>
-      <a href="<?= url('') ?>" class="<?= $current === 'dashboard' ? 'active' : '' ?>"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="<?= url('') ?>" class="<?= $current === 'dashboard' ? 'active' : '' ?>"><span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span></a>
       <p class="nav-section">Campus Map</p>
-      <a href="<?= url('maps') ?>" class="<?= $current === 'maps' ? 'active' : '' ?>"><span class="nav-icon">🗺️</span> Campus Map</a>
-      <a href="<?= url('rooms') ?>" class="<?= $current === 'rooms' ? 'active' : '' ?>"><span class="nav-icon">🚪</span> Rooms</a>
+      <a href="<?= url('maps') ?>" class="<?= $current === 'maps' ? 'active' : '' ?>"><span class="nav-icon">🗺️</span><span class="nav-label">Campus Map</span></a>
+      <a href="<?= url('rooms') ?>" class="<?= $current === 'rooms' ? 'active' : '' ?>"><span class="nav-icon">🚪</span><span class="nav-label">Rooms</span></a>
       <p class="nav-section">Schedule</p>
-      <a href="<?= url('schedules') ?>" class="<?= $current === 'schedules' ? 'active' : '' ?>"><span class="nav-icon">📅</span> Schedules</a>
-      <a href="<?= url('calendar') ?>" class="<?= $current === 'calendar' ? 'active' : '' ?>"><span class="nav-icon">🗓️</span> Calendar</a>
-      <a href="<?= url('availability') ?>" class="<?= $current === 'availability' ? 'active' : '' ?>"><span class="nav-icon">🔍</span> Availability</a>
-      <a href="<?= url('occurrences') ?>" class="<?= $current === 'occurrences' ? 'active' : '' ?>"><span class="nav-icon">🕘</span> Schedule History</a>
+      <a href="<?= url('schedules') ?>" class="<?= $current === 'schedules' ? 'active' : '' ?>"><span class="nav-icon">📅</span><span class="nav-label">Schedules</span></a>
+      <a href="<?= url('calendar') ?>" class="<?= $current === 'calendar' ? 'active' : '' ?>"><span class="nav-icon">🗓️</span><span class="nav-label">Calendar</span></a>
+      <a href="<?= url('availability') ?>" class="<?= $current === 'availability' ? 'active' : '' ?>"><span class="nav-icon">🔍</span><span class="nav-label">Availability</span></a>
+      <a href="<?= url('occurrences') ?>" class="<?= $current === 'occurrences' ? 'active' : '' ?>"><span class="nav-icon">🕘</span><span class="nav-label">Schedule History</span></a>
       <p class="nav-section">Account</p>
-      <a href="<?= url('profile') ?>" class="<?= $current === 'profile' ? 'active' : '' ?>"><span class="nav-icon">👤</span> My Profile</a>
+      <a href="<?= url('profile') ?>" class="<?= $current === 'profile' ? 'active' : '' ?>"><span class="nav-icon">👤</span><span class="nav-label">My Profile</span></a>
     </nav>
+    <?php if ($isAdmin): ?>
     <div class="sidebar-foot">
-      <?php if ($isAdmin): ?>
-        <a class="btn sidebar-switch-btn" href="<?= url('admin') ?>">Switch to Admin →</a>
-      <?php endif; ?>
-      <span class="user-chip"><?= e(\App\Core\Auth::user()['username'] ?? '') ?> <small><?= e(\App\Core\Auth::role() ?? '') ?><?= \App\Core\Auth::role() === 'officer' ? ' (org officer)' : '' ?></small></span>
-      <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit">⇦ Log out</button></form>
+      <a class="btn sidebar-switch-btn" href="<?= url('admin') ?>"><span class="nav-icon">⇄</span><span class="nav-label">Switch to Admin</span></a>
     </div>
+    <?php endif; ?>
   </aside>
   <div class="main-col">
-    <header class="topbar">
-      <p class="page-title"><?= e($title ?? 'Room Scheduling Tracker') ?></p>
-      <div class="top-actions">
-        <span class="muted"><?= e(date('l, F j, Y')) ?></span>
-      </div>
-    </header>
     <main class="content">
       <?php foreach (flashes() as $f): ?>
         <div class="flash flash-<?= e($f['type']) ?>"><?= e($f['message']) ?></div>
@@ -61,6 +64,7 @@ if ($current === '') {
     <footer class="footer">Room Scheduling Tracker</footer>
   </div>
 </div>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 <?php else: ?>
 <header class="guest-topbar">
   <a class="brand" href="<?= url('') ?>"><span class="brand-mark">R</span> Room Scheduling Tracker</a>

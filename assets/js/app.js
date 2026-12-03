@@ -1,4 +1,20 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const sidebarToggle = document.getElementById('sidebar-toggle');
+  const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+  const setSidebar = (open) => {
+    document.body.classList.toggle('sidebar-open', open);
+    if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    try { localStorage.setItem('rst_sidebar', open ? 'open' : 'closed'); } catch (e) {}
+  };
+  if (sidebarToggle) {
+    let saved = null;
+    try { saved = localStorage.getItem('rst_sidebar'); } catch (e) {}
+    setSidebar(saved === 'open');
+    sidebarToggle.addEventListener('click', () => setSidebar(!document.body.classList.contains('sidebar-open')));
+  }
+  if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', () => setSidebar(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });
+
   const recurrence = document.getElementById('recurrence_type');
   const weekdays = document.getElementById('weekdays');
   if (recurrence && weekdays) {
