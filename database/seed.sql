@@ -36,10 +36,10 @@ INSERT INTO tblRooms (room_id, map_id, room_name, shape_type, shape_data, room_d
 (202, 2, 'Room 202', 'rectangle', '{"type":"rectangle","x":300,"y":20,"width":260,"height":180}', 'Computer laboratory', 'active')
 ON DUPLICATE KEY UPDATE room_name = VALUES(room_name);
 
-INSERT INTO tblSchedules (schedule_id, organizer_id, room_id, schedule_title, schedule_description, recurrence_type, start_date, end_date, start_time, end_time, schedule_status) VALUES
-(25, 2, 101, 'IT Department Meeting', 'Weekly department coordination meeting', 'weekly', '2026-11-02', '2026-12-31', '09:00:00', '10:30:00', 'active'),
-(26, 2, 102, 'BSIT-1A Lecture', 'Intro to Programming', 'weekly', '2026-11-02', '2026-12-31', '13:00:00', '14:30:00', 'active'),
-(27, 3, 201, 'CSS Org Meeting', 'Computer Science Society planning', 'one_time', '2026-11-09', NULL, '15:00:00', '16:00:00', 'active')
+INSERT INTO tblSchedules (schedule_id, organizer_id, room_id, schedule_title, schedule_description, section, recurrence_type, start_date, end_date, start_time, end_time, schedule_status) VALUES
+(25, 2, 101, 'IT Department Meeting', 'Weekly department coordination meeting', NULL, 'weekly', '2026-11-02', '2026-12-31', '09:00:00', '10:30:00', 'active'),
+(26, 2, 102, 'BSIT-1A Lecture', 'Intro to Programming', 'BSIT-1A', 'weekly', '2026-11-02', '2026-12-31', '13:00:00', '14:30:00', 'active'),
+(27, 3, 201, 'CSS Org Meeting', 'Computer Science Society planning', 'BSIT-1A', 'one_time', '2026-11-09', NULL, '15:00:00', '16:00:00', 'active')
 ON DUPLICATE KEY UPDATE schedule_title = VALUES(schedule_title);
 
 -- Weekly schedules repeat on these weekdays (1 = Monday .. 7 = Sunday).

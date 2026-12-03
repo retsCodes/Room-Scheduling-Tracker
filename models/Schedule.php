@@ -13,6 +13,54 @@ final class Schedule
 
     public function __construct(private Database $db) {}
 
+    private static ?bool $hasSection = null;
+
+    // The section column is added by migration 004. Until it is run on a
+    // database, every section feature degrades gracefully: no badge, no
+    // filter options, and creates/updates simply skip the column.
+    public function hasSectionColumn(): bool
+    {
+        if (self::$hasSection !== null) {
+            return self::$hasSection;
+        }
+        try {
+            if ($this->db->driver() === 'sqlite') {
+                $cols = $this->db->all('PRAGMA table_info(tblSchedules)');
+                self::$hasSection = (bool) array_filter(
+                    $cols, fn ($c) => ($c['name'] ?? '') === 'section'
+                );
+            } else {
+                self::$hasSection = $this->db->one(
+                    "SHOW COLUMNS FROM tblSchedules LIKE 'section'"
+                ) !== null;
+            }
+        } catch (\Throwable) {
+            self::$hasSection = false;
+        }
+        return self::$hasSection;
+    }
+
+    public function distinctSections(): array
+    {
+        if (!$this->hasSectionColumn()) {
+            return [];
+        }
+        try {
+            $rows = $this->db->all(
+                "SELECT DISTINCT section FROM tblSchedules WHERE section IS NOT NULL AND section <> '' ORDER BY section"
+            );
+            return array_column($rows, 'section');
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    private static function normalizeSection(mixed $value): ?string
+    {
+        $section = trim((string) ($value ?? ''));
+        return $section !== '' ? mb_substr($section, 0, 100) : null;
+    }
+
     private static function lastDateExpr(): string
     {
         return "COALESCE(s.end_date, CASE WHEN s.recurrence_type = 'one_time' THEN s.start_date END)";
@@ -77,6 +125,10 @@ final class Schedule
             $params[] = '%' . $filters['search'] . '%';
             $params[] = '%' . $filters['search'] . '%';
         }
+        if (!empty($filters['section']) && $this->hasSectionColumn()) {
+            $where[] = 's.section = ?';
+            $params[] = $filters['section'];
+        }
         if ($where) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
@@ -99,15 +151,21 @@ final class Schedule
 
     public function create(array $data): int
     {
-        $this->db->run(
-            'INSERT INTO tblSchedules
-             (organizer_id, room_id, schedule_title, schedule_description, recurrence_type,
-              start_date, end_date, start_time, end_time, schedule_status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$data['organizer_id'], $data['room_id'], $data['schedule_title'],
+        $cols = ['organizer_id', 'room_id', 'schedule_title', 'schedule_description',
+                 'recurrence_type', 'start_date', 'end_date', 'start_time', 'end_time',
+                 'schedule_status'];
+        $vals = [$data['organizer_id'], $data['room_id'], $data['schedule_title'],
              $data['schedule_description'] ?? null, $data['recurrence_type'],
              $data['start_date'], $data['end_date'] ?? null,
-             $data['start_time'], $data['end_time'], $data['schedule_status'] ?? 'active']
+             $data['start_time'], $data['end_time'], $data['schedule_status'] ?? 'active'];
+        if ($this->hasSectionColumn()) {
+            $cols[] = 'section';
+            $vals[] = self::normalizeSection($data['section'] ?? null);
+        }
+        $this->db->run(
+            'INSERT INTO tblSchedules (' . implode(', ', $cols) . ') VALUES ('
+            . implode(', ', array_fill(0, count($cols), '?')) . ')',
+            $vals
         );
         $id = (int) $this->db->lastInsertId();
         $this->saveDays($id, $data['days'] ?? []);
@@ -116,13 +174,20 @@ final class Schedule
 
     public function update(int $id, array $data): void
     {
-        $this->db->run(
-            'UPDATE tblSchedules SET room_id = ?, schedule_title = ?, schedule_description = ?,
-             recurrence_type = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?,
-             schedule_status = ? WHERE schedule_id = ?',
-            [$data['room_id'], $data['schedule_title'], $data['schedule_description'] ?? null,
+        $sets = ['room_id = ?', 'schedule_title = ?', 'schedule_description = ?',
+             'recurrence_type = ?', 'start_date = ?', 'end_date = ?', 'start_time = ?',
+             'end_time = ?', 'schedule_status = ?'];
+        $params = [$data['room_id'], $data['schedule_title'], $data['schedule_description'] ?? null,
              $data['recurrence_type'], $data['start_date'], $data['end_date'] ?? null,
-             $data['start_time'], $data['end_time'], $data['schedule_status'] ?? 'active', $id]
+             $data['start_time'], $data['end_time'], $data['schedule_status'] ?? 'active'];
+        if ($this->hasSectionColumn()) {
+            $sets[] = 'section = ?';
+            $params[] = self::normalizeSection($data['section'] ?? null);
+        }
+        $params[] = $id;
+        $this->db->run(
+            'UPDATE tblSchedules SET ' . implode(', ', $sets) . ' WHERE schedule_id = ?',
+            $params
         );
         $this->saveDays($id, $data['days'] ?? []);
     }

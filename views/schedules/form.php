@@ -7,6 +7,9 @@
   <label>Description (optional)
     <textarea name="schedule_description" rows="2"><?= e($schedule['schedule_description'] ?? '') ?></textarea>
   </label>
+  <label>Section (optional)
+    <input type="text" name="section" maxlength="100" value="<?= e($schedule['section'] ?? '') ?>" placeholder="e.g. BSIT-1A">
+  </label>
   <label>Room
     <select name="room_id" required>
       <?php foreach ($rooms as $r): ?>

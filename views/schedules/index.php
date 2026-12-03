@@ -21,6 +21,14 @@
         <?php endforeach; ?>
       </select>
     </label>
+    <label>Section
+      <select name="section">
+        <option value="">All sections</option>
+        <?php foreach ($sections as $sec): ?>
+          <option <?= ($filters['section'] ?? '') === $sec ? 'selected' : '' ?>><?= e($sec) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
   </div>
   <button class="btn btn-primary" type="submit">Filter</button>
 </form>
@@ -32,7 +40,7 @@
   <tbody>
   <?php foreach ($schedules as $s): ?>
     <tr>
-      <td><a href="<?= url('schedules/' . (int) $s['schedule_id']) ?>"><?= e($s['schedule_title']) ?></a></td>
+      <td><div class="title-cell"><a class="title-text" href="<?= url('schedules/' . (int) $s['schedule_id']) ?>"><?= e($s['schedule_title']) ?></a><?php if (!empty($s['section'])): ?><span class="badge badge-blue"><?= e($s['section']) ?></span><?php endif; ?></div></td>
       <td class="nowrap"><?= e($s['room_name']) ?></td>
       <td><?= e(recurrence_label($s['recurrence_type'])) ?><?php if ($s['recurrence_type'] === 'weekly' && !empty($s['days'])): ?> (<?= implode(', ', array_map('day_name', $s['days'])) ?>)<?php endif; ?></td>
       <td class="nowrap"><?= e($s['start_date']) ?><?= $s['end_date'] ? ' → ' . e($s['end_date']) : '' ?></td>

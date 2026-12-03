@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS tblSchedules (
   room_id              INTEGER NOT NULL REFERENCES tblRooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   schedule_title       VARCHAR(150) NOT NULL,
   schedule_description TEXT,
+  section              VARCHAR(100),
   recurrence_type      VARCHAR(20) NOT NULL DEFAULT 'one_time',
   start_date           DATE NOT NULL,
   end_date             DATE,

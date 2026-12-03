@@ -1,5 +1,5 @@
 <div class="page-head">
-  <h1><?= e($schedule['schedule_title']) ?></h1>
+  <h1><?= e($schedule['schedule_title']) ?><?php if (!empty($schedule['section'])): ?> <span class="badge badge-blue"><?= e($schedule['section']) ?></span><?php endif; ?></h1>
   <?php if (\App\Core\Auth::canBook()): ?>
   <div>
     <a class="btn" href="<?= url('schedules/' . (int) $schedule['schedule_id'] . '/edit') ?>">Edit</a>

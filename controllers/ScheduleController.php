@@ -31,12 +31,14 @@ final class ScheduleController
             'room_id' => isset($_GET['room_id']) && $_GET['room_id'] !== '' ? (int) $_GET['room_id'] : null,
             'status'  => $_GET['status'] ?? 'active',
             'search'  => trim((string) ($_GET['search'] ?? '')),
+            'section' => trim((string) ($_GET['section'] ?? '')),
         ];
         $filters = array_filter($filters, fn ($v) => $v !== '' && $v !== null);
         view('schedules/index', [
             'title' => 'Schedules',
             'schedules' => $this->schedules->all($filters),
             'rooms' => $this->rooms->all(),
+            'sections' => $this->schedules->distinctSections(),
             'filters' => $filters,
         ]);
     }
@@ -335,6 +337,7 @@ final class ScheduleController
             'room_id' => (int) ($_POST['room_id'] ?? 0),
             'schedule_title' => trim((string) ($_POST['schedule_title'] ?? '')),
             'schedule_description' => trim((string) ($_POST['schedule_description'] ?? '')) ?: null,
+            'section' => trim((string) ($_POST['section'] ?? '')) ?: null,
             'recurrence_type' => in_array($_POST['recurrence_type'] ?? '', Schedule::RECURRENCE_TYPES, true)
                 ? $_POST['recurrence_type'] : 'one_time',
             'start_date' => (string) ($_POST['start_date'] ?? ''),
