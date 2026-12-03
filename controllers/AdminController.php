@@ -45,7 +45,6 @@ final class AdminController
                 'busy_now' => count($status) - $freeNow,
             ],
             'unconfirmed' => array_slice($unconfirmed, 0, 10),
-            'users' => array_slice($allUsers, 0, 5),
         ]);
     }
 }

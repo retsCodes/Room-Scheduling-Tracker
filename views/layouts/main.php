@@ -29,8 +29,6 @@ if ($current === '') {
   </div>
   <div class="web-header-right">
     <span class="header-date muted"><?= e(date('l, F j, Y')) ?></span>
-    <span class="header-user"><span class="avatar-initial"><?= e(strtoupper(substr($username, 0, 1))) ?></span><span class="header-user-text"><?= e($username) ?> <small><?= e($roleLabel) ?></small></span></span>
-    <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit">⇦ Log out</button></form>
   </div>
 </header>
 <div class="app-shell">
@@ -48,11 +46,13 @@ if ($current === '') {
       <p class="nav-section">Account</p>
       <a href="<?= url('profile') ?>" class="<?= $current === 'profile' ? 'active' : '' ?>"><span class="nav-icon">👤</span><span class="nav-label">My Profile</span></a>
     </nav>
-    <?php if ($isAdmin): ?>
     <div class="sidebar-foot">
+      <?php if ($isAdmin): ?>
       <a class="btn sidebar-switch-btn" href="<?= url('admin') ?>"><span class="nav-icon">⇄</span><span class="nav-label">Switch to Admin</span></a>
+      <?php endif; ?>
+      <span class="user-chip"><?= e($username) ?> <small><?= e($roleLabel) ?></small></span>
+      <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit">⇦ Log out</button></form>
     </div>
-    <?php endif; ?>
   </aside>
   <div class="main-col">
     <main class="content">

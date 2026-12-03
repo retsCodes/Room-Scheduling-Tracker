@@ -47,22 +47,3 @@
     <p class="muted">Confirming one booking never cancels the others - overlapping bookings stay active.</p>
   <?php endif; ?>
 </section>
-
-<section class="card">
-  <h2>Users</h2>
-  <table class="table">
-    <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Section</th><th></th></tr></thead>
-    <tbody>
-      <?php foreach ($users as $u): ?>
-      <tr>
-        <td><?= e($u['username']) ?></td>
-        <td><?= e($u['email']) ?></td>
-        <td><?= e($u['role']) ?></td>
-        <td><?= e($u['section'] ?? '') ?></td>
-        <td><a href="<?= url('users/' . (int) $u['user_id'] . '/edit') ?>">Edit</a></td>
-      </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
-  <p><a class="btn" href="<?= url('users') ?>">View all users →</a></p>
-</section>

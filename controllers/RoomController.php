@@ -121,12 +121,15 @@ final class RoomController
             redirect('rooms');
         }
         $today = date('Y-m-d');
+        $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($_GET['date'] ?? '')) ? $_GET['date'] : $today;
         view('rooms/show', [
             'title' => $room['room_name'],
             'room' => $room,
             'today' => $today,
-            'today_occ' => $this->occurrences->forDateRange($today, $today, $id),
-            'upcoming' => $this->occurrences->forDateRange($today, date('Y-m-d', strtotime('+30 days')), $id),
+            'date' => $date,
+            'prev_date' => date('Y-m-d', strtotime($date . ' -1 day')),
+            'next_date' => date('Y-m-d', strtotime($date . ' +1 day')),
+            'day_occ' => $this->occurrences->forDateRange($date, $date, $id),
             'extra_js' => 'assets/js/timeline.js',
         ]);
     }

@@ -1,15 +1,23 @@
 <?php
+$isToday = $date === $today;
 $now = date('H:i:s');
 $nowStatus = 'available';
 $currentOcc = null; $nextOcc = null;
-foreach ($today_occ as $o) {
-    if ($o['occurrence_status'] === 'scheduled' && $o['start_time'] <= $now && $o['end_time'] > $now) { $nowStatus = 'occupied'; $currentOcc = $o; }
-    elseif ($o['occurrence_status'] === 'scheduled' && $o['start_time'] > $now && $nextOcc === null) { if ($nowStatus === 'available') $nowStatus = 'reserved'; $nextOcc = $o; }
+if ($isToday) {
+    foreach ($day_occ as $o) {
+        if ($o['occurrence_status'] === 'scheduled' && $o['start_time'] <= $now && $o['end_time'] > $now) { $nowStatus = 'occupied'; $currentOcc = $o; }
+        elseif ($o['occurrence_status'] === 'scheduled' && $o['start_time'] > $now && $nextOcc === null) { if ($nowStatus === 'available') $nowStatus = 'reserved'; $nextOcc = $o; }
+    }
+} else {
+    foreach ($day_occ as $o) {
+        if ($o['occurrence_status'] === 'scheduled' && $currentOcc === null) $currentOcc = $o;
+    }
+    if ($currentOcc) $nowStatus = 'occupied';
 }
 if (($room['room_status'] ?? 'active') !== 'active') $nowStatus = 'unavailable';
 $heroBadge = [
-  'available'   => ['badge-green', '● AVAILABLE'],
-  'occupied'    => ['badge-blue', '● CONFIRMED'],
+  'available'   => ['badge-green', $isToday ? '● AVAILABLE' : '● FREE'],
+  'occupied'    => ['badge-blue', $isToday ? '● CONFIRMED' : '● BOOKED'],
   'reserved'    => ['badge-amber', '● RESERVED'],
   'unavailable' => ['badge-grey', '● UNAVAILABLE'],
 ][$nowStatus];
@@ -23,13 +31,22 @@ $barClass = function ($o) {
 <div class="page-head">
   <div>
     <h1>Room Details</h1>
-    <p class="muted">📅 <?= e(date('F j, Y', strtotime($today))) ?> · Today</p>
+    <p class="muted">📅 <?= e(date('F j, Y', strtotime($date))) ?><?= $isToday ? ' · Today' : ' · ' . e(date('l', strtotime($date))) ?></p>
   </div>
   <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
     <span class="muted"><?= e($room['room_name']) ?> · <?= e(ordinal((int) $room['floor_number'])) ?> Floor</span>
     <?php if (\App\Core\Auth::canBook()): ?><a class="btn btn-primary" href="<?= url('schedules/create?room_id=' . (int) $room['room_id']) ?>">+ Add Reserve</a><?php endif; ?>
     <?php if (\App\Core\Auth::isAdmin()): ?><a class="btn" href="<?= url('rooms/' . (int) $room['room_id'] . '/edit') ?>">Edit room</a><?php endif; ?>
   </div>
+</div>
+
+<div class="day-nav">
+  <a class="btn btn-small" href="<?= url('rooms/' . (int) $room['room_id'] . '?date=' . $prev_date) ?>">← <?= e(date('M j', strtotime($prev_date))) ?></a>
+  <form method="get" action="<?= url('rooms/' . (int) $room['room_id']) ?>" class="inline-form">
+    <input type="date" name="date" value="<?= e($date) ?>" onchange="this.form.submit()">
+  </form>
+  <a class="btn btn-small" href="<?= url('rooms/' . (int) $room['room_id'] . '?date=' . $next_date) ?>"><?= e(date('M j', strtotime($next_date))) ?> →</a>
+  <?php if (!$isToday): ?><a class="btn btn-small" href="<?= url('rooms/' . (int) $room['room_id']) ?>">Today</a><?php endif; ?>
 </div>
 
 <div class="rd-grid">
@@ -49,7 +66,7 @@ $barClass = function ($o) {
     <span class="floor-pill"><?= e(strtoupper(ordinal((int) $room['floor_number']))) ?> FLOOR</span>
     <div class="rd-current">
       <div>
-        <span class="rd-label">CURRENT SCHEDULE</span>
+        <span class="rd-label"><?= $isToday ? 'CURRENT SCHEDULE' : 'FIRST SCHEDULE' ?></span>
         <strong><?= $currentOcc ? time_12h($currentOcc['start_time']) . ' - ' . time_12h($currentOcc['end_time']) : ($nextOcc ? 'Next: ' . time_12h($nextOcc['start_time']) : 'Free all day') ?></strong>
       </div>
       <div>
@@ -57,11 +74,11 @@ $barClass = function ($o) {
         <strong><?= $currentOcc ? e($currentOcc['organizer_name'] ?? '') : ($nextOcc ? e($nextOcc['organizer_name'] ?? '') : '-') ?></strong>
       </div>
     </div>
-    <h3 class="rd-section">ALL SCHEDULES</h3>
-    <?php if (empty($today_occ)): ?>
-      <p class="muted">No bookings today.</p>
+    <h3 class="rd-section"><?= $isToday ? "TODAY'S SCHEDULES" : 'SCHEDULES · ' . e(date('M j', strtotime($date))) ?></h3>
+    <?php if (empty($day_occ)): ?>
+      <p class="muted">No bookings <?= $isToday ? 'today' : 'on ' . e(date('F j, Y', strtotime($date))) ?>.</p>
     <?php else: ?>
-      <?php foreach ($today_occ as $occ): ?>
+      <?php foreach ($day_occ as $occ): ?>
       <div class="rd-schedule-row">
         <span><?= time_12h($occ['start_time']) ?> - <?= time_12h($occ['end_time']) ?></span>
         <span><strong><?= e($occ['schedule_title']) ?></strong><br><span class="muted"><?= e($occ['organizer_name'] ?? '') ?></span></span>
@@ -89,17 +106,17 @@ $barClass = function ($o) {
         'title' => $o['schedule_title'],
         'status' => $o['occurrence_status'],
         'confirmed' => (int) ($o['admin_confirmed'] ?? 0),
-    ], $today_occ);
+    ], $day_occ);
     $tlStart = 420; $tlEnd = 1140;
     if (!empty($tlBookings)) {
         $tlStart = min($tlStart, min(array_column($tlBookings, 'start')));
         $tlEnd = max($tlEnd, max(array_column($tlBookings, 'end')));
     }
-    $tlData = ['start' => $tlStart, 'end' => $tlEnd, 'now' => (int) date('H') * 60 + (int) date('i'), 'bookings' => $tlBookings];
+    $tlData = ['start' => $tlStart, 'end' => $tlEnd, 'now' => $isToday ? (int) date('H') * 60 + (int) date('i') : null, 'bookings' => $tlBookings];
     $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
     ?>
-    <?php if (empty($today_occ)): ?>
-      <p class="muted">Nothing booked today - this room is free all day.</p>
+    <?php if (empty($day_occ)): ?>
+      <p class="muted">Nothing booked <?= $isToday ? 'today' : 'on ' . e(date('F j, Y', strtotime($date))) ?> - this room is free <?= $isToday ? 'all day' : 'that day' ?>.</p>
     <?php endif; ?>
     <div class="tl-controls">
       <span class="tl-btns">
@@ -132,22 +149,4 @@ $barClass = function ($o) {
   </section>
 </div>
 
-<h2 style="margin-top:1.4rem">Upcoming bookings (next 30 days)</h2>
-<?php if (empty($upcoming)): ?><p class="muted">Nothing booked in the next 30 days.</p>
-<?php else: ?>
-  <div class="booking-list">
-    <?php foreach ($upcoming as $b): ?>
-      <a class="booking-card" href="<?= url('schedules/' . (int) $b['schedule_id']) ?>">
-        <div class="booking-card-date">
-          <span class="booking-card-day"><?= (int) date('j', strtotime($b['occurrence_date'])) ?></span>
-          <span class="booking-card-mon"><?= date('M', strtotime($b['occurrence_date'])) ?></span>
-        </div>
-        <div class="booking-card-body">
-          <span class="booking-card-time"><?= time_12h($b['start_time']) ?>–<?= time_12h($b['end_time']) ?></span>
-          <span class="booking-card-title"><?= e($b['schedule_title']) ?></span>
-          <?= confirm_badge($b['admin_confirmed'] ?? 0) ?>
-        </div>
-      </a>
-    <?php endforeach; ?>
-  </div>
-<?php endif; ?>
+<p style="margin-top:1.4rem"><a class="btn" href="<?= url('schedules?room_id=' . (int) $room['room_id']) ?>">View all schedules for this room →</a></p>
