@@ -11,7 +11,7 @@
       <td><?= e($u['section'] ?? '') ?></td>
       <td><?= e($u['org_name'] ?? '') ?></td>
       <td><?= e($u['phone_number'] ?? '') ?></td>
-      <td><a href="<?= url('users/' . (int) $u['user_id'] . '/edit') ?>">Edit</a></td>
+      <td><a class="btn btn-small" href="<?= url('users/' . (int) $u['user_id']) ?>">View</a> <a class="btn btn-small" href="<?= url('users/' . (int) $u['user_id'] . '/edit') ?>">Edit</a></td>
     </tr>
   <?php endforeach; ?>
   </tbody>

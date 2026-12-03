@@ -16,9 +16,13 @@
       <input type="file" id="avatar-file" name="profile_img" accept="image/jpeg,image/png,image/gif,image/webp" style="display:none" onchange="this.form.submit()">
     </form>
     <p class="muted">JPG, PNG, GIF or WebP, under 2 MB.</p>
+    <?php if (!\App\Core\Auth::isAdmin()): ?>
     <form method="post" action="<?= url('profile/delete') ?>" data-confirm="Delete your account? This cannot be undone.">
       <?= csrf_field() ?><button class="btn btn-danger" type="submit">Delete Account</button>
     </form>
+    <?php else: ?>
+    <p class="muted">Admin accounts cannot be deleted.</p>
+    <?php endif; ?>
   </section>
 
   <section class="card">

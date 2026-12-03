@@ -20,6 +20,10 @@
   <button class="btn btn-primary" type="submit">Save changes</button>
   <a class="btn" href="<?= url('users') ?>">Cancel</a>
 </form>
+<?php if ($user['role'] === 'admin'): ?>
+<p class="muted">Admin accounts cannot be deleted.</p>
+<?php else: ?>
 <form method="post" action="<?= url('users/' . (int) $user['user_id'] . '/delete') ?>" class="card form danger-zone" data-confirm="Delete this user?">
   <?= csrf_field() ?><button class="btn btn-danger" type="submit">Delete user</button>
 </form>
+<?php endif; ?>

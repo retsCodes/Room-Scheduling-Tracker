@@ -16,6 +16,17 @@ final class UserController
         view('users/index', ['title' => 'Users', 'users' => $this->users->all(), 'layout' => 'admin']);
     }
 
+    public function show(int $id): void
+    {
+        Auth::requireAdmin();
+        $user = $this->users->find($id);
+        if ($user === null) {
+            flash('error', 'User not found.');
+            redirect('users');
+        }
+        view('users/show', ['title' => $user['username'], 'user' => $user, 'layout' => 'admin']);
+    }
+
     public function edit(int $id): void
     {
         Auth::requireAdmin();
@@ -68,6 +79,15 @@ final class UserController
         }
         if ($id === Auth::id()) {
             flash('error', 'You cannot delete your own account.');
+            redirect('users');
+        }
+        $target = $this->users->find($id);
+        if ($target === null) {
+            flash('error', 'User not found.');
+            redirect('users');
+        }
+        if ($target['role'] === 'admin') {
+            flash('error', 'Admin accounts cannot be deleted.');
             redirect('users');
         }
         try {

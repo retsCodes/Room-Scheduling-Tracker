@@ -251,6 +251,8 @@ try {
         $availCtl->index();
     } elseif ($path === 'users' && !$isPost) {
         $userCtl->index();
+    } elseif (($p = $match($segments, 'users/{id}')) && !$isPost) {
+        $userCtl->show((int) $p['id']);
     } elseif (($p = $match($segments, 'users/{id}/edit')) && !$isPost) {
         $userCtl->edit((int) $p['id']);
     } elseif (($p = $match($segments, 'users/{id}')) && $isPost) {

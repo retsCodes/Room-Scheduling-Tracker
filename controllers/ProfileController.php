@@ -134,6 +134,10 @@ final class ProfileController
             flash('error', 'Invalid request.');
             redirect('profile');
         }
+        if (Auth::isAdmin()) {
+            flash('error', 'Admin accounts cannot be deleted.');
+            redirect('profile');
+        }
         $this->users->delete((int) Auth::id());
         Auth::logout();
         flash('success', 'Your account has been deleted.');
