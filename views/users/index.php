@@ -5,12 +5,12 @@
   <tbody>
   <?php foreach ($users as $u): ?>
     <tr>
-      <td><?= e($u['username']) ?></td>
-      <td><?= e($u['email']) ?></td>
-      <td><?= e(role_label($u['role'])) ?></td>
-      <td><?= e($u['section'] ?? '') ?></td>
-      <td><?= e($u['org_name'] ?? '') ?></td>
-      <td><?= e($u['phone_number'] ?? '') ?></td>
+      <td data-label="Username"><?= e($u['username']) ?></td>
+      <td data-label="Email"><?= e($u['email']) ?></td>
+      <td data-label="Role"><?= e(role_label($u['role'])) ?></td>
+      <td data-label="Section"><?= e($u['section'] ?? '') ?></td>
+      <td data-label="Organization"><?= e($u['org_name'] ?? '') ?></td>
+      <td data-label="Phone"><?= e($u['phone_number'] ?? '') ?></td>
       <td><a class="btn btn-small" href="<?= url('users/' . (int) $u['user_id']) ?>">View</a> <a class="btn btn-small" href="<?= url('users/' . (int) $u['user_id'] . '/edit') ?>">Edit</a></td>
     </tr>
   <?php endforeach; ?>

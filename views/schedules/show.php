@@ -32,9 +32,9 @@
   <tbody>
     <?php foreach ($occurrences as $occ): ?>
     <tr>
-      <td><?= e(date('D, M j, Y', strtotime($occ['occurrence_date']))) ?></td>
-      <td><?= time_12h($occ['start_time']) ?>–<?= time_12h($occ['end_time']) ?></td>
-      <td><?= status_badge($occ['occurrence_status']) ?></td>
+      <td data-label="Date"><?= e(date('D, M j, Y', strtotime($occ['occurrence_date']))) ?></td>
+      <td data-label="Time"><?= time_12h($occ['start_time']) ?>–<?= time_12h($occ['end_time']) ?></td>
+      <td data-label="Status"><?= status_badge($occ['occurrence_status']) ?></td>
       <td>
         <?php if (\App\Core\Auth::canBook()): ?>
         <?php if ($occ['occurrence_status'] === 'scheduled'): ?>
@@ -118,11 +118,11 @@
   <tbody>
     <?php foreach ($exceptions as $ex): ?>
     <tr>
-      <td><?= e($ex['original_date']) ?></td>
-      <td><?= status_badge($ex['exception_type']) ?></td>
-      <td><?= e($ex['new_date'] ?? '-') ?> <?= e($ex['new_room_name'] ?? '') ?> <?= $ex['new_start_time'] ? time_12h($ex['new_start_time']) . '–' . time_12h($ex['new_end_time']) : '' ?></td>
-      <td><?= e($ex['exception_reason'] ?? '') ?></td>
-      <td><?= e($ex['created_by_name']) ?></td>
+      <td data-label="Original date"><?= e($ex['original_date']) ?></td>
+      <td data-label="Type"><?= status_badge($ex['exception_type']) ?></td>
+      <td data-label="New date / room / time"><?= e($ex['new_date'] ?? '-') ?> <?= e($ex['new_room_name'] ?? '') ?> <?= $ex['new_start_time'] ? time_12h($ex['new_start_time']) . '–' . time_12h($ex['new_end_time']) : '' ?></td>
+      <td data-label="Reason"><?= e($ex['exception_reason'] ?? '') ?></td>
+      <td data-label="By"><?= e($ex['created_by_name']) ?></td>
       <?php if (\App\Core\Auth::canBook()): ?>
       <td>
         <form method="post" action="<?= url('schedules/' . (int) $schedule['schedule_id'] . '/exceptions/' . (int) $ex['exception_id'] . '/delete') ?>" class="inline-form" data-confirm="Remove this exception? The original occurrence comes back."><?= csrf_field() ?><button class="btn btn-small btn-danger" type="submit">Remove</button></form>

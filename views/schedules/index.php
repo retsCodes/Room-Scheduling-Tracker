@@ -40,14 +40,14 @@
   <tbody>
   <?php foreach ($schedules as $s): ?>
     <tr>
-      <td><div class="title-cell"><a class="title-text" href="<?= url('schedules/' . (int) $s['schedule_id']) ?>"><?= e($s['schedule_title']) ?></a><?php if (!empty($s['section'])): ?><span class="badge badge-blue"><?= e($s['section']) ?></span><?php endif; ?></div></td>
-      <td class="nowrap"><?= e($s['room_name']) ?></td>
-      <td><?= e(recurrence_label($s['recurrence_type'])) ?><?php if ($s['recurrence_type'] === 'weekly' && !empty($s['days'])): ?> (<?= implode(', ', array_map('day_name', $s['days'])) ?>)<?php endif; ?></td>
-      <td class="nowrap"><?= e($s['start_date']) ?><?= $s['end_date'] ? ' → ' . e($s['end_date']) : '' ?></td>
-      <td class="nowrap"><?= time_12h($s['start_time']) ?>–<?= time_12h($s['end_time']) ?></td>
-      <td><?= e($s['organizer_name']) ?></td>
-      <td><?= !empty($s['is_finished']) ? '<span class="badge badge-grey">Finished</span>' : status_badge($s['schedule_status']) ?></td>
-      <td><?= confirm_badge($s['admin_confirmed'] ?? 0) ?></td>
+      <td data-label="Title"><div class="title-cell"><a class="title-text" href="<?= url('schedules/' . (int) $s['schedule_id']) ?>"><?= e($s['schedule_title']) ?></a><?php if (!empty($s['section'])): ?><span class="badge badge-blue"><?= e($s['section']) ?></span><?php endif; ?></div></td>
+      <td data-label="Room" class="nowrap"><?= e($s['room_name']) ?></td>
+      <td data-label="Recurrence"><?= e(recurrence_label($s['recurrence_type'])) ?><?php if ($s['recurrence_type'] === 'weekly' && !empty($s['days'])): ?> (<?= implode(', ', array_map('day_name', $s['days'])) ?>)<?php endif; ?></td>
+      <td data-label="Dates" class="nowrap"><?= e($s['start_date']) ?><?= $s['end_date'] ? ' → ' . e($s['end_date']) : '' ?></td>
+      <td data-label="Time" class="nowrap"><?= time_12h($s['start_time']) ?>–<?= time_12h($s['end_time']) ?></td>
+      <td data-label="Organizer"><?= e($s['organizer_name']) ?></td>
+      <td data-label="Status"><?= !empty($s['is_finished']) ? '<span class="badge badge-grey">Finished</span>' : status_badge($s['schedule_status']) ?></td>
+      <td data-label="Confirmed"><?= confirm_badge($s['admin_confirmed'] ?? 0) ?></td>
     </tr>
   <?php endforeach; ?>
   </tbody>

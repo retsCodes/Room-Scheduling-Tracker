@@ -562,4 +562,19 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
   .room-card-grid { grid-template-columns: 1fr; }
   .filter-bar { grid-template-columns: 1fr; }
   .content { padding: 1rem; }
+  /* Tables become stacked cards on mobile: one labelled row per field. */
+  .table.card { padding: 0; background: transparent; border: 0; box-shadow: none; }
+  .table { display: block; width: 100%; }
+  .table thead { display: none; }
+  .table tbody { display: block; }
+  .table tr { display: block; background: #fff; border: 1px solid var(--border); border-radius: 12px; margin-bottom: .7rem; padding: .25rem .9rem; }
+  .table tbody tr:hover { background: #fff; }
+  .table td { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .5rem 0; border-bottom: 1px solid var(--border); font-size: .92rem; text-align: right; }
+  .table td:last-child { border-bottom: 0; }
+  .table td[data-label]::before { content: attr(data-label); font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); text-align: left; flex: 0 0 auto; }
+  .table td:not([data-label]):not([colspan]) { justify-content: flex-end; }
+  .table td[colspan] { display: block; text-align: center; }
+  .table td .title-cell { flex: 1; min-width: 0; max-width: none; }
+  .topbar { flex-wrap: wrap; }
+  .topbar .top-actions { display: none; }
 }
