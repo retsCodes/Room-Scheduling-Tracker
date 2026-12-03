@@ -21,7 +21,7 @@ if ($current === '') {
 }
 ?>
 <?php if ($loggedIn): ?>
-<?php $username = \App\Core\Auth::user()['username'] ?? ''; $roleLabel = \App\Core\Auth::role() ?? ''; if ($roleLabel === 'officer') { $roleLabel = 'org officer'; } ?>
+<?php $username = \App\Core\Auth::user()['username'] ?? ''; $roleLabel = role_label(\App\Core\Auth::role() ?? ''); ?>
 <header class="web-header">
   <div class="web-header-left">
     <button type="button" class="hamburger" id="sidebar-toggle" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false">☰</button>

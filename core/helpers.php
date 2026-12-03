@@ -152,3 +152,14 @@ function status_badge(string $status): string
     $class = $map[strtolower($status)] ?? 'gray';
     return '<span class="badge badge-' . $class . '">' . e(ucfirst($status)) . '</span>';
 }
+
+function role_label(string $role): string
+{
+    return [
+        'admin' => 'Admin',
+        'teacher' => 'Teacher',
+        'student' => 'Student',
+        'student_officer' => 'Student Officer',
+        'student_mayor' => 'Student Mayor',
+    ][$role] ?? ucfirst(str_replace('_', ' ', $role));
+}

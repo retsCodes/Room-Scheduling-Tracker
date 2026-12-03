@@ -8,7 +8,7 @@ use App\Core\Database;
 
 final class User
 {
-    public const ROLES = ['admin', 'teacher', 'student', 'officer', 'mayor', 'scheduler', 'viewer'];
+    public const ROLES = ['admin', 'teacher', 'student', 'student_officer', 'student_mayor'];
 
     public function __construct(private Database $db) {}
 

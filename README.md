@@ -6,7 +6,7 @@ Book rooms, see who's using a room right now on a floor map, check availability,
 
 ## What it does
 
-- **Auth & roles** - register / log in with hashed passwords (`password_hash`). Roles: `admin`, `teacher`, `student`, `officer` (org officer), `mayor` (class mayor, plus `scheduler` / `viewer`). The first account on a fresh install becomes admin. **Only admins, teachers, class mayors and org officers can book rooms / make schedules (Add Reserve)** - students log in only to check schedules (read-only; booking buttons are hidden from them and the server rejects their booking requests). Admins manage maps, rooms and users.
+- **Auth & roles** - register / log in with hashed passwords (`password_hash`). New accounts are always students - there is no role choice on the register page. Roles: `admin`, `teacher`, `student`, `student_officer` (Student Officer), `student_mayor` (Student Mayor). The first account on a fresh install becomes admin. **Only admins, teachers, student mayors and student officers can book rooms / make schedules (Add Reserve)** - students log in only to check schedules (read-only; booking buttons are hidden from them and the server rejects their booking requests). Admins manage maps, rooms and users. Old roles `officer` / `mayor` were renamed to `student_officer` / `student_mayor` and `scheduler` / `viewer` were removed (run `database/migrations/005_rename_student_roles.sql` once on an existing database).
 - **Admin confirmation** - every schedule has an admin confirmation (`admin_confirmed` on tblSchedules; run `database/migrations/001_add_admin_confirmed.sql` once on an existing database). Schedules stay active without confirmation. Overlapping bookings are never blocked: both stay active, and an admin confirms one (green light) from the schedule page - confirming one does not delete the other. Availability, the room list, room details and the dashboard all show each booking's confirmation state (✓ Admin confirmed / Awaiting confirmation), and rooms with bookings can still be booked.
 - **Sections** - each schedule can carry an optional section (e.g. BSIT-1A), typed in on the schedule form. It shows as a blue pill right next to the title in the Schedules list (same pill design as the Active badge); a long title truncates with … while the section pill stays visible. The Schedules page has a Section filter built from the sections already in use. Stored in `tblSchedules.section` (run `database/migrations/004_add_section_to_schedules.sql` once on an existing database).
 - **Confirmations** - deletes, cancels and discards ask in a Bootstrap modal ("Are you sure?") instead of the browser's own dialog.
@@ -106,8 +106,8 @@ Demo logins after `seed.sql` (password for all three: **`password123`** - change
 |---|---|---|---|
 | `admin` | admin@example.com | admin | Yes |
 | `jdoe` | jdoe@example.com | teacher | Yes |
-| `officer` | officer@example.com | org officer | Yes |
-| `mayor` | mayor@example.com | class mayor, BSIT-1A | Yes |
+| `officer` | officer@example.com | student officer | Yes |
+| `mayor` | mayor@example.com | student mayor, BSIT-1A | Yes |
 | `ana` | ana@example.com | student, BSIT-1A | No - views only |
 
 ## Folder name / XAMPP - it just works
@@ -162,7 +162,7 @@ php -S localhost:8000
 - **Environment variables on Vercel:** `DB_DRIVER=mysql`, `DB_HOST`, `DB_PORT=4000`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_SSL_CA=config/cacert.pem` (TLS is required by TiDB), `APP_URL` set to the Vercel domain.
 - **Sessions** live in `tblSessions` whenever that table exists, because file sessions do not survive across Vercel's serverless invocations. Without the table the app falls back to file sessions (XAMPP behaviour).
 - **Uploads** (room photos, avatars) go to Vercel Blob when a Blob store is linked to the project (`BLOB_READ_WRITE_TOKEN` is injected automatically); otherwise they save under `uploads/` as usual.
-- **Database migrations:** `001_add_admin_confirmed.sql`, `002_add_map_decorations_and_room_image.sql`, `003_add_sessions_table.sql`, `004_add_section_to_schedules.sql` - run once each on an existing database; fresh installs already have all four in `rst_db.sql`.
+- **Database migrations:** `001_add_admin_confirmed.sql`, `002_add_map_decorations_and_room_image.sql`, `003_add_sessions_table.sql`, `004_add_section_to_schedules.sql`, `005_rename_student_roles.sql` - run once each on an existing database; fresh installs already have all five in `rst_db.sql`.
 
 ## License
 

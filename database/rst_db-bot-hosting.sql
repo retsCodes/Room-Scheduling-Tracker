@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS tblSchedules (
   room_id              INT UNSIGNED NOT NULL,
   schedule_title       VARCHAR(150) NOT NULL,
   schedule_description TEXT NULL,
+  section              VARCHAR(100) NULL,
   recurrence_type      VARCHAR(20) NOT NULL DEFAULT 'one_time',
   start_date           DATE NOT NULL,
   end_date             DATE NULL,
@@ -83,6 +84,7 @@ CREATE TABLE IF NOT EXISTS tblSchedules (
     REFERENCES tblRooms (room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   KEY idx_schedules_room_dates (room_id, start_date, end_date),
   KEY idx_schedules_organizer (organizer_id),
+  KEY idx_schedules_section (section),
   CONSTRAINT chk_schedules_time CHECK (end_time > start_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

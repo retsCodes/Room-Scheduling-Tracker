@@ -5,8 +5,11 @@
   <label>Email <input type="email" name="email" required value="<?= e($user['email']) ?>"></label>
   <label>Role
     <select name="role">
-      <?php foreach (['admin','teacher','student','officer','mayor','scheduler','viewer'] as $r): ?>
-        <option <?= $user['role'] === $r ? 'selected' : '' ?>><?= $r ?></option>
+      <?php if (!in_array($user['role'], \App\Models\User::ROLES, true)): ?>
+        <option value="<?= e($user['role']) ?>" selected><?= e(role_label($user['role'])) ?> (old role - pick a new one)</option>
+      <?php endif; ?>
+      <?php foreach (\App\Models\User::ROLES as $r): ?>
+        <option value="<?= $r ?>" <?= $user['role'] === $r ? 'selected' : '' ?>><?= role_label($r) ?></option>
       <?php endforeach; ?>
     </select>
   </label>

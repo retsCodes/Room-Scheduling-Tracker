@@ -37,7 +37,7 @@ final class Auth
     
     public static function canBook(): bool
     {
-        return in_array(self::role(), ['admin', 'teacher', 'scheduler', 'officer', 'mayor'], true);
+        return in_array(self::role(), ['admin', 'teacher', 'student_officer', 'student_mayor'], true);
     }
 
     

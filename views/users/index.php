@@ -7,7 +7,7 @@
     <tr>
       <td><?= e($u['username']) ?></td>
       <td><?= e($u['email']) ?></td>
-      <td><?= e($u['role']) ?></td>
+      <td><?= e(role_label($u['role'])) ?></td>
       <td><?= e($u['section'] ?? '') ?></td>
       <td><?= e($u['org_name'] ?? '') ?></td>
       <td><?= e($u['phone_number'] ?? '') ?></td>

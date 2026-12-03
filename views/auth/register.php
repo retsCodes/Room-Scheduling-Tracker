@@ -14,13 +14,6 @@
       <label>Password (min. 8 characters)
         <input type="password" name="password" required minlength="8">
       </label>
-      <label>Role
-        <select name="role">
-          <option value="student">Student</option>
-          <option value="teacher">Teacher</option>
-        </select>
-      </label>
-      <p class="muted">Org officers are set by an admin on the Users page - you can't register as one.</p>
       <label>Section (optional, for students)
         <input type="text" name="section" placeholder="BSIT-1A" value="<?= old('section') ?>">
       </label>

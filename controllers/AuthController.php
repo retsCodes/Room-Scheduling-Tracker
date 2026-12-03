@@ -57,13 +57,11 @@ final class AuthController
         }
         
         
-        $role = in_array($_POST['role'] ?? '', ['student', 'teacher'], true)
-            ? $_POST['role'] : 'student';
         $data = [
             'username'     => trim((string) ($_POST['username'] ?? '')),
             'email'        => trim((string) ($_POST['email'] ?? '')),
             'password'     => (string) ($_POST['password'] ?? ''),
-            'role'         => $role,
+            'role'         => 'student',
             'section'      => trim((string) ($_POST['section'] ?? '')) ?: null,
             'org_name'     => trim((string) ($_POST['org_name'] ?? '')) ?: null,
             'phone_number' => trim((string) ($_POST['phone_number'] ?? '')) ?: null,
