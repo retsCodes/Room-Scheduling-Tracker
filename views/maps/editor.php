@@ -18,7 +18,6 @@ foreach ($rooms as $r) {
 <div class="page-head">
   <div>
     <h1><?= e($map['map_name']) ?></h1>
-    <p class="muted">Map editor - drag rooms to move them, drag the white corner dot to resize.</p>
   </div>
   <div>
     <a class="btn" href="<?= url('maps/' . (int) $map['map_id'] . '/edit') ?>">Map info</a>
@@ -77,7 +76,7 @@ foreach ($rooms as $r) {
 
   <aside class="card props-panel" id="props-panel">
     <h2 id="props-title">Room Properties</h2>
-    <p class="muted" id="props-empty">Click a room on the map to edit it, or a box or text label to style it.</p>
+    <p class="muted" id="props-empty"></p>
     <button class="btn" type="button" id="discard-layout" style="width:100%;margin-bottom:.7rem" disabled>Discard changes</button>
     <div id="deco-form" style="display:none">
       <p class="muted" id="deco-type-label">Decoration</p>

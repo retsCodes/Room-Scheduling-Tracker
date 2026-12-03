@@ -44,6 +44,5 @@
         <?php endforeach; ?>
       </tbody>
     </table>
-    <p class="muted">Confirming one booking never cancels the others - overlapping bookings stay active.</p>
   <?php endif; ?>
 </section>

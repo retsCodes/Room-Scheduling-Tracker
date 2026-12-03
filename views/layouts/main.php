@@ -24,7 +24,7 @@ if ($current === '') {
 <?php $username = \App\Core\Auth::user()['username'] ?? ''; $roleLabel = \App\Core\Auth::role() ?? ''; if ($roleLabel === 'officer') { $roleLabel = 'org officer'; } ?>
 <header class="web-header">
   <div class="web-header-left">
-    <button type="button" class="hamburger" id="sidebar-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <button type="button" class="hamburger" id="sidebar-toggle" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false">☰</button>
     <a class="brand" href="<?= url('') ?>"><span class="brand-mark">R</span><span class="brand-text">Room Scheduling Tracker</span></a>
   </div>
   <div class="web-header-right">
@@ -51,7 +51,7 @@ if ($current === '') {
       <a class="btn sidebar-switch-btn" href="<?= url('admin') ?>"><span class="nav-icon">⇄</span><span class="nav-label">Switch to Admin</span></a>
       <?php endif; ?>
       <span class="user-chip"><?= e($username) ?> <small><?= e($roleLabel) ?></small></span>
-      <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit">⇦ Log out</button></form>
+      <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit"><span class="nav-icon">⇦</span><span class="nav-label">Log out</span></button></form>
     </div>
   </aside>
   <div class="main-col">
@@ -76,7 +76,7 @@ if ($current === '') {
 </header>
 <main>
   <?php foreach (flashes() as $f): ?>
-    <div style="max-width:1180px;margin:1rem auto 0;padding:0 1.5rem;"><div class="flash flash-<?= e($f['type']) ?>"><?= e($f['message']) ?></div></div>
+    <div style="max-width:1500px;margin:1rem auto 0;padding:0 1.5rem;"><div class="flash flash-<?= e($f['type']) ?>"><?= e($f['message']) ?></div></div>
   <?php endforeach; ?>
   <?= $content ?? '' ?>
 </main>

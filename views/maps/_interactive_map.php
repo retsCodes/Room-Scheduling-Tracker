@@ -69,7 +69,7 @@ $canBook = \App\Core\Auth::canBook();
   <aside>
     <div class="card room-panel" id="room-panel">
       <h2 id="panel-title">Select a room</h2>
-      <p class="muted" id="panel-desc">Click any room on the map to see what's happening there today.</p>
+      <p class="muted" id="panel-desc"></p>
       <div id="panel-body"></div>
       <div class="panel-actions" id="panel-actions"></div>
     </div>
@@ -94,7 +94,6 @@ $canBook = \App\Core\Auth::canBook();
     <?php if (!empty($show_editor_link) && \App\Core\Auth::isAdmin()): ?>
     <div class="card">
       <h3>Admin</h3>
-      <p class="muted">Move rooms, resize them and see the map redesign live.</p>
       <a class="btn btn-primary" href="<?= url('maps/' . (int) $map['map_id'] . '/editor') ?>">✏️ Edit this map →</a>
     </div>
     <?php endif; ?>

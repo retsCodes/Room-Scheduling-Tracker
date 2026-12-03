@@ -1,16 +1,16 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const sidebarToggle = document.getElementById('sidebar-toggle');
+  const sidebarToggles = document.querySelectorAll('[data-sidebar-toggle]');
   const sidebarBackdrop = document.getElementById('sidebar-backdrop');
   const setSidebar = (open) => {
     document.body.classList.toggle('sidebar-open', open);
-    if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    sidebarToggles.forEach((btn) => btn.setAttribute('aria-expanded', open ? 'true' : 'false'));
     try { localStorage.setItem('rst_sidebar', open ? 'open' : 'closed'); } catch (e) {}
   };
-  if (sidebarToggle) {
+  if (sidebarToggles.length) {
     let saved = null;
     try { saved = localStorage.getItem('rst_sidebar'); } catch (e) {}
     setSidebar(saved === 'open');
-    sidebarToggle.addEventListener('click', () => setSidebar(!document.body.classList.contains('sidebar-open')));
+    sidebarToggles.forEach((btn) => btn.addEventListener('click', () => setSidebar(!document.body.classList.contains('sidebar-open'))));
   }
   if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', () => setSidebar(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSidebar(false); });

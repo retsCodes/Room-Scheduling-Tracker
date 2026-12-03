@@ -1,5 +1,4 @@
 <h1><?= $schedule ? 'Edit schedule' : 'New schedule' ?></h1>
-<p class="muted">Overlapping bookings are allowed - an admin confirms which one goes ahead.</p>
 <form method="post" action="<?= $schedule ? url('schedules/' . (int) $schedule['schedule_id']) : url('schedules') ?>" class="card form">
   <?= csrf_field() ?>
   <label>Title

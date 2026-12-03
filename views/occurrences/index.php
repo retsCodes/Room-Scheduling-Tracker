@@ -1,5 +1,4 @@
 <h1>Schedule History</h1>
-<p class="muted">All schedule history - every booking, past and present, including cancelled and completed ones.</p>
 <form method="get" action="<?= url('occurrences') ?>" class="card form">
   <div class="grid-2">
     <label>From <input type="date" name="from" value="<?= e($from) ?>"></label>

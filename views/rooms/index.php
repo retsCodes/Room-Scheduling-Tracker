@@ -2,7 +2,6 @@
 <div class="page-head">
   <div>
     <h1>🏫 All Rooms</h1>
-    <p class="muted">schedule overview - pick a day, then a room.</p>
   </div>
   <?php if (\App\Core\Auth::isAdmin()): ?><a class="btn btn-primary" href="<?= url('rooms/create') ?>">+ New room</a><?php endif; ?>
 </div>

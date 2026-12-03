@@ -52,7 +52,6 @@
 
 <?php if (\App\Core\Auth::canBook()): ?>
 <h2>Add exceptions</h2>
-<p class="muted">Skip, move or modify occurrences without changing the whole series. Add as many as you need, then save them all at once.</p>
 <form method="post" action="<?= url('schedules/' . (int) $schedule['schedule_id'] . '/exceptions') ?>" class="card form">
   <?= csrf_field() ?>
   <div id="exception-rows">

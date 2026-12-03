@@ -91,9 +91,6 @@ $barClass = function ($o) {
       <a class="btn" href="<?= url('maps/' . (int) $room['map_id']) ?>">View floor map →</a>
       <?php if (\App\Core\Auth::isAdmin()): ?><span class="muted">Shape: <?= e($room['shape_type']) ?></span><?php endif; ?>
     </div>
-    <?php if (!\App\Core\Auth::canBook()): ?>
-      <p class="muted">Students can view schedules here - booking is for teachers, mayors and org officers.</p>
-    <?php endif; ?>
   </section>
 
   <section class="card rd-right">
@@ -143,7 +140,6 @@ $barClass = function ($o) {
       <span><span class="dot dot-reserved"></span> reserved</span>
       <span><span class="dot dot-busy"></span> cancelled</span>
       <span><span class="dot dot-free"></span> completed</span>
-      <span class="muted">Drag across the timeline to zoom. A gold outline means an admin confirmed it.</span>
     </p>
     <script type="application/json" id="timeline-data"><?= json_encode($tlData, $jsonFlags) ?></script>
   </section>

@@ -2,7 +2,6 @@
   <h1>Schedules</h1>
   <?php if (\App\Core\Auth::canBook()): ?><a class="btn btn-primary" href="<?= url('schedules/create') ?>">+ New schedule</a><?php endif; ?>
 </div>
-<?php if (\App\Core\Auth::isReadOnly()): ?><p class="muted">Viewing as a student - booking is for teachers, mayors and org officers.</p><?php endif; ?>
 <form method="get" action="<?= url('schedules') ?>" class="card form">
   <div class="grid-2">
     <label>Search title <input type="search" name="search" placeholder="Search title…" value="<?= e($filters['search'] ?? '') ?>"></label>

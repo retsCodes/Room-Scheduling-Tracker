@@ -22,7 +22,8 @@ if ($current === '') {
 ?>
 <div class="app-shell">
   <aside class="sidebar admin">
-    <a class="brand" href="<?= url('admin') ?>"><span class="brand-mark">R</span> Room Scheduling<br>Tracker <span class="admin-badge">ADMIN</span></a>
+    <a class="brand" href="<?= url('admin') ?>"><span class="brand-mark">R</span><span class="brand-text">Room Scheduling<br>Tracker <span class="admin-badge">ADMIN</span></span></a>
+    <button type="button" class="sidebar-collapse" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false"><span class="collapse-glyph"></span><span class="collapse-label">Collapse</span></button>
     <nav>
       <a href="<?= url('admin') ?>" class="<?= $current === 'admin' ? 'active' : '' ?>"><span class="nav-icon">📊</span> Dashboard</a>
       <p class="nav-section">Manage</p>
@@ -38,12 +39,15 @@ if ($current === '') {
     <div class="sidebar-foot">
       <a class="btn sidebar-switch-btn" href="<?= url('') ?>">← Back to user view</a>
       <span class="user-chip"><?= e(\App\Core\Auth::user()['username'] ?? '') ?> <small>admin</small></span>
-      <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit">⇦ Log out</button></form>
+      <form method="post" action="<?= url('logout') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-ghost" type="submit"><span class="nav-icon">⇦</span><span class="nav-label">Log out</span></button></form>
     </div>
   </aside>
   <div class="main-col">
     <header class="topbar">
-      <p class="page-title"><?= e($title ?? 'Admin') ?> <span class="admin-badge">ADMIN</span></p>
+      <div style="display:flex;align-items:center;gap:.8rem">
+        <button type="button" class="hamburger" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false">☰</button>
+        <p class="page-title"><?= e($title ?? 'Admin') ?> <span class="admin-badge">ADMIN</span></p>
+      </div>
       <div class="top-actions">
         <span class="muted"><?= e(date('l, F j, Y')) ?></span>
       </div>

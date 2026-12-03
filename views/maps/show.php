@@ -1,7 +1,6 @@
 <div class="page-head">
   <div>
     <h1>🗺️ <?= e($map['map_name']) ?></h1>
-    <p class="muted">Floor <?= (int) $map['floor_number'] ?> · <?= status_badge($map['map_status']) ?> · Live status for <?= e($today_date) ?>.</p>
   </div>
   <div>
     <?php if (\App\Core\Auth::isAdmin()): ?>
