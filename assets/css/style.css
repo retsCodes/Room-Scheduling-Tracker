@@ -95,7 +95,6 @@ code { background: var(--blue-50); padding: .1em .35em; border-radius: 6px; font
   z-index: 20;
   transition: width .25s ease, flex-basis .25s ease;
 }
-.sidebar.admin { top: 0; height: 100vh; }
 body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-w); }
 .sidebar .brand {
   display: flex; align-items: center; gap: .6rem;
@@ -103,15 +102,6 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
   color: #fff; font-weight: 800; font-size: 1.02rem; letter-spacing: .01em;
 }
 .sidebar .brand:hover { text-decoration: none; }
-.sidebar-collapse {
-  display: flex; align-items: center; justify-content: center; gap: .5rem;
-  width: 100%; padding: .55rem .8rem;
-  background: transparent; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .18);
-  color: rgba(255, 255, 255, .85); font-size: .95rem; cursor: pointer;
-}
-.sidebar-collapse:hover { background: rgba(255, 255, 255, .1); color: #fff; }
-.sidebar-collapse .collapse-glyph::before { content: '»'; }
-body.sidebar-open .sidebar-collapse .collapse-glyph::before { content: '«'; }
 .brand-mark {
   width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
   background: #fff; color: var(--blue-700);
@@ -139,6 +129,14 @@ body.sidebar-open .sidebar-collapse .collapse-glyph::before { content: '«'; }
 .sidebar-switch-btn { width: 100%; text-align: center; margin-bottom: .6rem; }
 .sidebar.admin { background: linear-gradient(180deg, #0f172a 0%, #1e293b 85%); }
 .sidebar.admin nav a.active { box-shadow: inset 3px 0 0 var(--amber); }
+/* Admin sidebar is compact so everything fits without scrolling. */
+.sidebar.admin nav { overflow-y: hidden; }
+.sidebar.admin .brand { padding: .9rem 1.2rem .7rem; }
+.sidebar.admin nav a { padding: .5rem .8rem; }
+.sidebar.admin .nav-section { margin: .6rem .8rem .25rem; }
+.sidebar.admin .sidebar-foot { padding: .7rem .8rem; }
+.sidebar.admin .sidebar-foot .user-chip { margin-bottom: .45rem; }
+.sidebar.admin .sidebar-switch-btn { margin-bottom: .45rem; }
 .admin-badge { display: inline-block; background: var(--amber); color: #0f172a; font-size: .68rem; font-weight: 800; padding: .15rem .5rem; border-radius: 999px; letter-spacing: .08em; vertical-align: middle; }
 .sidebar-foot { padding: .9rem .8rem; border-top: 1px solid rgba(255, 255, 255, .18); }
 .sidebar-foot .user-chip { display: block; color: #fff; font-size: .9rem; margin-bottom: .6rem; }
@@ -146,9 +144,9 @@ body.sidebar-open .sidebar-collapse .collapse-glyph::before { content: '«'; }
 .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: .85rem 1.5rem;
+  height: var(--header-h); padding: 0 1.5rem;
   background: #fff; border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; z-index: 10;
+  position: sticky; top: 0; z-index: 30;
 }
 .topbar .page-title { font-size: 1.15rem; font-weight: 800; margin: 0; }
 .topbar .top-actions { display: flex; align-items: center; gap: .6rem; }
@@ -521,6 +519,26 @@ body.sidebar-open .sidebar-collapse .collapse-glyph::before { content: '«'; }
 .day-nav { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
 .day-nav input[type="date"] { padding: .45rem .6rem; border: 1px solid var(--border); border-radius: 10px; font: inherit; color: var(--text); background: #fff; }
 
+/* Dropdowns (selects): custom chevron, room for it on the right. */
+.form select, .filter-bar select, .props-panel select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right .75rem center;
+  background-size: .75rem;
+  padding-right: 2.3rem;
+  cursor: pointer;
+}
+.form select:hover, .filter-bar select:hover, .props-panel select:hover { border-color: var(--blue-500); }
+
+/* Scrollbars: thin, rounded, subtle. */
+* { scrollbar-width: thin; scrollbar-color: #b6c2d4 transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #b6c2d4; border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--blue-500); }
+
 @media (max-width: 900px) {
   .web-header { padding: 0 .8rem; }
   .web-header .brand-text { display: none; }
@@ -532,7 +550,6 @@ body.sidebar-open .sidebar-collapse .collapse-glyph::before { content: '«'; }
     height: calc(100vh - var(--header-h));
     transform: translateX(-105%); transition: transform .25s ease;
   }
-  .sidebar.admin { top: 0; height: 100vh; }
   body.sidebar-open .sidebar { transform: translateX(0); }
   body.sidebar-open .sidebar-backdrop {
     display: block;

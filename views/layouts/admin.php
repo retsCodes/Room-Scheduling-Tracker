@@ -20,10 +20,18 @@ if ($current === '') {
     $current = match ($seg) { 'admin' => 'admin', 'maps' => 'maps', 'rooms' => 'rooms', 'schedules' => 'schedules', 'calendar' => 'calendar', 'availability' => 'availability', 'occurrences' => 'occurrences', 'users' => 'users', 'profile' => 'profile', default => $seg };
 }
 ?>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:.8rem">
+    <button type="button" class="hamburger" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false">☰</button>
+    <p class="page-title"><?= e($title ?? 'Admin') ?> <span class="admin-badge">ADMIN</span></p>
+  </div>
+  <div class="top-actions">
+    <span class="muted"><?= e(date('l, F j, Y')) ?></span>
+  </div>
+</header>
 <div class="app-shell">
   <aside class="sidebar admin">
     <a class="brand" href="<?= url('admin') ?>"><span class="brand-mark">R</span><span class="brand-text">Room Scheduling<br>Tracker <span class="admin-badge">ADMIN</span></span></a>
-    <button type="button" class="sidebar-collapse" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false"><span class="collapse-glyph"></span><span class="collapse-label">Collapse</span></button>
     <nav>
       <a href="<?= url('admin') ?>" class="<?= $current === 'admin' ? 'active' : '' ?>"><span class="nav-icon">📊</span> Dashboard</a>
       <p class="nav-section">Manage</p>
@@ -43,15 +51,6 @@ if ($current === '') {
     </div>
   </aside>
   <div class="main-col">
-    <header class="topbar">
-      <div style="display:flex;align-items:center;gap:.8rem">
-        <button type="button" class="hamburger" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false">☰</button>
-        <p class="page-title"><?= e($title ?? 'Admin') ?> <span class="admin-badge">ADMIN</span></p>
-      </div>
-      <div class="top-actions">
-        <span class="muted"><?= e(date('l, F j, Y')) ?></span>
-      </div>
-    </header>
     <main class="content">
       <?php foreach (flashes() as $f): ?>
         <div class="flash flash-<?= e($f['type']) ?>"><?= e($f['message']) ?></div>
