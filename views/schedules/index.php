@@ -4,7 +4,7 @@
 </div>
 <form method="get" action="<?= url('schedules') ?>" class="card form">
   <div class="grid-2">
-    <label>Search title <input type="search" name="search" placeholder="Search title…" value="<?= e($filters['search'] ?? '') ?>"></label>
+    <label>Search title <input type="search" name="search" value="<?= e($filters['search'] ?? '') ?>"></label>
     <label>Room
       <select name="room_id">
         <option value="">All rooms</option>

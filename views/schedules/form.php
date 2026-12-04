@@ -6,17 +6,17 @@
   <p class="muted">Adding to the upload group "<?= e($batch['source_filename']) ?>" — this schedule will be part of that group.</p>
   <?php endif; ?>
   <label>Title
-    <input type="text" name="schedule_title" required maxlength="150" value="<?= e($schedule['schedule_title'] ?? '') ?>" placeholder="IT Department Meeting">
+    <input type="text" name="schedule_title" required maxlength="150" value="<?= e($schedule['schedule_title'] ?? '') ?>">
   </label>
   <label>Description (optional)
     <textarea name="schedule_description" rows="2"><?= e($schedule['schedule_description'] ?? '') ?></textarea>
   </label>
   <label>Section (optional)
-    <input type="text" name="section" maxlength="100" value="<?= e($schedule['section'] ?? '') ?>" placeholder="e.g. BSIT-1A">
+    <input type="text" name="section" maxlength="100" value="<?= e($schedule['section'] ?? '') ?>">
   </label>
   <?php if (!empty($showOrganizerFields) && \App\Core\Auth::isAdminMode()): ?>
   <label>Organizer name (optional)
-    <input type="text" name="organizer_text" maxlength="255" value="<?= e($schedule['organizer_text'] ?? '') ?>" placeholder="e.g. Guest Lecturer">
+    <input type="text" name="organizer_text" maxlength="255" value="<?= e($schedule['organizer_text'] ?? '') ?>">
     <span class="muted">Shown as the organizer instead of account names.</span>
   </label>
   <div class="tag-picker" id="organizer-picker">
@@ -29,7 +29,7 @@
         <span class="tag" data-user-id="<?= (int) $ou['user_id'] ?>"><?= e($ou['username']) ?> (<?= e(role_label($ou['role'])) ?>)<button type="button" class="tag-remove" aria-label="Remove <?= e($ou['username']) ?>">×</button><input type="hidden" name="organizer_ids[]" value="<?= (int) $ou['user_id'] ?>"></span>
       <?php endforeach; ?>
     </div>
-    <input type="text" id="organizer-search" placeholder="Type an account name…" autocomplete="off">
+    <input type="text" id="organizer-search" autocomplete="off">
     <div class="tag-dropdown" id="organizer-dropdown" hidden></div>
     <script type="application/json" id="organizer-users-json"><?= json_encode(array_map(fn ($u) => ['id' => (int) $u['user_id'], 'username' => $u['username'], 'role' => role_label($u['role'])], $organizerUsers ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
   </div>

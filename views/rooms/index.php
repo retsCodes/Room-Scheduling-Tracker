@@ -29,7 +29,7 @@ $qs = fn(array $extra) => url('rooms?' . http_build_query(array_filter(array_mer
 <form method="get" action="<?= url('rooms') ?>" class="card filter-bar">
   <input type="hidden" name="date" value="<?= e($date) ?>">
   <label>TIME <input type="time" name="time" value="<?= e($time) ?>"></label>
-  <label>ROOM <input type="search" name="search" placeholder="Search Room" value="<?= e($search) ?>"></label>
+  <label>ROOM <input type="search" name="search" value="<?= e($search) ?>"></label>
   <label>FLOOR
     <select name="map_id">
       <option value="">All Floors</option>
@@ -46,7 +46,7 @@ $qs = fn(array $extra) => url('rooms?' . http_build_query(array_filter(array_mer
       <?php endforeach; ?>
     </select>
   </label>
-  <label>TEACHER/MAYOR <input type="search" name="organizer" placeholder="Search Name…" value="<?= e($organizer) ?>"></label>
+  <label>TEACHER/MAYOR <input type="search" name="organizer" value="<?= e($organizer) ?>"></label>
   <button class="btn btn-primary" type="submit">Filter</button>
   <a class="btn" href="<?= $qs(['recent' => '1']) ?>">↻ Recent Filters</a>
 </form>

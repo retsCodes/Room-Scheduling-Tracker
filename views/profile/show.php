@@ -31,9 +31,9 @@
       <label>Username <input type="text" name="username" required minlength="3" value="<?= e($user['username']) ?>"></label>
       <label>Email <input type="email" name="email" required value="<?= e($user['email']) ?>"></label>
       <label>Role <input type="text" value="<?= e(role_label($user['role'])) ?>" disabled></label>
-      <label>Section <input type="text" name="section" value="<?= e($user['section'] ?? '') ?>" placeholder="BSIT-1A"></label>
-      <label>Organization name <input type="text" name="org_name" value="<?= e($user['org_name'] ?? '') ?>" placeholder="Computer Science Society"></label>
-      <label>Phone number <input type="tel" name="phone_number" value="<?= e($user['phone_number'] ?? '') ?>" placeholder="+63917-123-4567"></label>
+      <label>Section <input type="text" name="section" value="<?= e($user['section'] ?? '') ?>"></label>
+      <label>Organization name <input type="text" name="org_name" value="<?= e($user['org_name'] ?? '') ?>"></label>
+      <label>Phone number <input type="tel" name="phone_number" value="<?= e($user['phone_number'] ?? '') ?>"></label>
       <button class="btn btn-primary" type="submit">Save changes</button>
     </form>
   </section>

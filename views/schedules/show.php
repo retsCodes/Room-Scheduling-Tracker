@@ -79,7 +79,7 @@
         <label>New start time <input type="time" name="new_start_time[]"></label>
         <label>New end time <input type="time" name="new_end_time[]"></label>
       </div>
-      <label>Reason <input type="text" name="exception_reason[]" maxlength="255" placeholder="Room unavailable for maintenance"></label>
+      <label>Reason <input type="text" name="exception_reason[]" maxlength="255"></label>
       <p><button class="btn btn-small btn-danger exception-remove-row" type="button" style="display:none">Remove this exception</button></p>
     </div>
   </div>

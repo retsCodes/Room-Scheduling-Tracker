@@ -15,13 +15,13 @@
         <input type="password" name="password" required minlength="8">
       </label>
       <label>Section (optional, for students)
-        <input type="text" name="section" placeholder="BSIT-1A" value="<?= old('section') ?>">
+        <input type="text" name="section" value="<?= old('section') ?>">
       </label>
       <label>Organization name (optional)
-        <input type="text" name="org_name" placeholder="Computer Science Society" value="<?= old('org_name') ?>">
+        <input type="text" name="org_name" value="<?= old('org_name') ?>">
       </label>
       <label>Phone number (optional, PH format)
-        <input type="tel" name="phone_number" placeholder="+63917-123-4567" value="<?= old('phone_number') ?>">
+        <input type="tel" name="phone_number" value="<?= old('phone_number') ?>">
       </label>
       <button class="btn btn-primary" type="submit">Create account →</button>
     </form>

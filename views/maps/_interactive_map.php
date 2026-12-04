@@ -82,7 +82,7 @@ $canBook = \App\Core\Auth::canBook();
         <span class="legend-item"><span class="dot dot-unavailable"></span> Unavailable</span>
       </div>
       <h3 style="margin-top:1rem">Quick search</h3>
-      <input class="search-box" type="search" id="room-search" placeholder="Search all floors… (e.g. 101)" value="<?= e($searchTerm) ?>">
+      <input class="search-box" type="search" id="room-search" value="<?= e($searchTerm) ?>">
       <p class="muted" id="search-count" style="margin:.4rem 0 0"></p>
       <div id="search-nav" style="display:none;margin-top:.5rem">
         <button class="btn btn-small" type="button" id="search-prev">← Prev</button>

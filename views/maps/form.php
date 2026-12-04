@@ -13,7 +13,7 @@
 <form method="post" action="<?= $map ? url('maps/' . (int) $map['map_id']) : url('maps') ?>" class="card form">
   <?= csrf_field() ?>
   <label>Map name
-    <input type="text" name="map_name" required value="<?= e($map['map_name'] ?? '') ?>" placeholder="Main Building - Floor 1">
+    <input type="text" name="map_name" required value="<?= e($map['map_name'] ?? '') ?>">
   </label>
   <label>Floor number
     <input type="number" name="floor_number" required value="<?= e((string) ($map['floor_number'] ?? 1)) ?>">
@@ -27,7 +27,7 @@
     </label>
   </div>
   <label>Background image path (optional)
-    <input type="text" name="background_image" value="<?= e($map['background_image'] ?? '') ?>" placeholder="maps/floor1.png">
+    <input type="text" name="background_image" value="<?= e($map['background_image'] ?? '') ?>">
   </label>
   <label>Status
     <select name="map_status">

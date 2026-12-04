@@ -8,7 +8,7 @@
 <form method="post" action="<?= url('batches/' . (int) $batch['batch_id']) ?>" class="card form">
   <?= csrf_field() ?>
   <label>Instructor name (optional)
-    <input type="text" name="instructor_name" maxlength="255" value="<?= e($batch['instructor_name'] ?? '') ?>" placeholder="e.g. MS. ABANILLA">
+    <input type="text" name="instructor_name" maxlength="255" value="<?= e($batch['instructor_name'] ?? '') ?>">
     <span class="muted">Shown as the organizer instead of account names, on the group and on every schedule in it.</span>
   </label>
   <?php if (!empty($showOrganizerFields)): ?>
@@ -22,7 +22,7 @@
         <span class="tag" data-user-id="<?= (int) $ou['user_id'] ?>"><?= e($ou['username']) ?> (<?= e(role_label($ou['role'])) ?>)<button type="button" class="tag-remove" aria-label="Remove <?= e($ou['username']) ?>">×</button><input type="hidden" name="organizer_ids[]" value="<?= (int) $ou['user_id'] ?>"></span>
       <?php endforeach; ?>
     </div>
-    <input type="text" id="organizer-search" placeholder="Type an account name…" autocomplete="off">
+    <input type="text" id="organizer-search" autocomplete="off">
     <div class="tag-dropdown" id="organizer-dropdown" hidden></div>
     <script type="application/json" id="organizer-users-json"><?= json_encode(array_map(fn ($u) => ['id' => (int) $u['user_id'], 'username' => $u['username'], 'role' => role_label($u['role'])], $organizerUsers ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
   </div>

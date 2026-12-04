@@ -29,6 +29,51 @@ class BulkUploadTemplate
 
     public static function build(): string
     {
+        return self::zip(self::rows());
+    }
+
+    // A filled-in sample faculty loading form (round 42): the same layout,
+    // but with an instructor, an effectivity date, class blocks in the
+    // grid and the summary rows already filled in, so it can be uploaded
+    // as-is to try the bulk upload. $classes is a list of
+    // ['days' => [1, 4], 'start' => '08:00', 'end' => '10:30',
+    //  'text' => 'SYS ANALYSIS - Room 101']; $summary is a list of
+    // ['code' => 'ITE6211', 'section' => 'IT21C1',
+    //  'description' => 'SYSTEMS ANALYSIS AND DESIGN'] in summary order.
+    public static function buildSample(string $instructor, string $effectivity, array $classes, array $summary): string
+    {
+        $rows = self::rows();
+        $rows[7][4] = [$instructor, 0];
+        $rows[9][4] = [$effectivity, 0];
+        // Day columns in the grid: MON D, TUE F, WED H, THU J, FRI L, SAT N.
+        $dayCols = [1 => 4, 2 => 6, 3 => 8, 4 => 10, 5 => 12, 6 => 14];
+        foreach ($classes as $class) {
+            [$sh, $sm] = array_map('intval', explode(':', $class['start']));
+            [$eh, $em] = array_map('intval', explode(':', $class['end']));
+            $startRow = 12 + (int) ((($sh * 60 + $sm) - 7 * 60) / 30);
+            $endRow = 12 + (int) ((($eh * 60 + $em) - 7 * 60) / 30);
+            foreach ($class['days'] as $day) {
+                $col = $dayCols[$day] ?? null;
+                if ($col === null) {
+                    continue;
+                }
+                for ($r = $startRow; $r < $endRow; $r++) {
+                    $rows[$r][$col] = [$class['text'], 0];
+                }
+            }
+        }
+        foreach ($summary as $i => $row) {
+            $r = 51 + $i;
+            $rows[$r][6] = [$row['code'], 0];
+            $rows[$r][8] = [$row['section'], 0];
+            $rows[$r][10] = [$row['description'], 0];
+        }
+        ksort($rows);
+        return self::zip($rows);
+    }
+
+    private static function zip(array $rows): string
+    {
         // ZipFile uses ZipArchive when the extension is present and a
         // pure-PHP writer otherwise (some XAMPP builds have no php_zip).
         $tmp = tempnam(sys_get_temp_dir(), 'rst-template');
@@ -40,7 +85,7 @@ class BulkUploadTemplate
             '_rels/.rels' => self::rootRels(),
             'xl/workbook.xml' => self::workbook(),
             'xl/_rels/workbook.xml.rels' => self::workbookRels(),
-            'xl/worksheets/sheet1.xml' => self::sheet(),
+            'xl/worksheets/sheet1.xml' => self::sheet($rows),
             'xl/styles.xml' => self::styles(),
         ]);
         if (!$ok) {
@@ -120,14 +165,14 @@ class BulkUploadTemplate
         return '<c r="' . $ref . '"' . $s . ' t="inlineStr"><is><t xml:space="preserve">' . $text . '</t></is></c>';
     }
 
-    private static function sheet(): string
+    private static function sheet(array $rows): string
     {
         $cols = '';
         foreach (self::WIDTHS as $n => $w) {
             $cols .= '<col min="' . $n . '" max="' . $n . '" width="' . $w . '" customWidth="1"/>';
         }
         $data = '';
-        foreach (self::rows() as $r => $cells) {
+        foreach ($rows as $r => $cells) {
             $data .= '<row r="' . $r . '">';
             foreach ($cells as $c => [$value, $style]) {
                 $data .= self::cellXml($r, $c, $value, $style);
