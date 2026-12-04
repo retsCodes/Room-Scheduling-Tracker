@@ -31,11 +31,10 @@ foreach ($rooms as $r) {
   </div>
 </div>
 
-<div class="map-canvas card editor-wrap" id="editor-map-wrap" style="margin-bottom:0">
+<div class="editor-layout" id="editor-layout">
       <div class="editor-tools" id="editor-tools">
-        <div class="panel-head" data-drag-handle>
-          <span class="panel-grip" aria-hidden="true">⠿</span><span class="panel-title">Tools</span>
-          <button class="panel-min" type="button" id="tools-min" aria-label="Minimize tools">—</button>
+        <div class="panel-head">
+          <span class="panel-title">Tools</span>
         </div>
         <div class="panel-body" id="tools-body">
           <a class="tool-btn tool-back" href="<?= url('maps/' . (int) $map['map_id']) ?>" title="Back to map"><span class="tool-icon">←</span><span class="tool-label">Back to map</span></a>
@@ -48,6 +47,7 @@ foreach ($rooms as $r) {
           <button class="tool-btn" type="button" id="fullscreen-btn" title="Fullscreen"><span class="tool-icon">⛶</span><span class="tool-label">Fullscreen</span></button>
         </div>
       </div>
+      <div class="map-canvas card editor-wrap" id="editor-map-wrap" style="margin-bottom:0">
       <svg id="editor-svg" viewBox="0 0 <?= (int) $map['map_width'] ?> <?= (int) $map['map_height'] ?>" role="img" aria-label="Editable floor map">
         <?= Map::decorationsToSvg($editorDecorations) ?>
         <?php foreach ($rooms as $r):
@@ -68,10 +68,10 @@ foreach ($rooms as $r) {
         </g>
         <?php endforeach; ?>
       </svg>
+      </div>
       <aside class="card props-panel editor-panel" id="props-panel">
-        <div class="panel-head" data-drag-handle>
-          <span class="panel-grip" aria-hidden="true">⠿</span><span class="panel-title" id="props-title">Room Properties</span><span id="unsaved-dot-head" class="unsaved-dot" style="display:none"></span>
-          <button class="panel-min" type="button" id="props-min" aria-label="Minimize properties">—</button>
+        <div class="panel-head">
+          <span class="panel-title" id="props-title">Room Properties</span><span id="unsaved-dot-head" class="unsaved-dot" style="display:none"></span>
         </div>
         <div class="panel-body" id="props-body">
           <p class="muted" id="props-empty"></p>

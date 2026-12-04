@@ -400,27 +400,33 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .cal-event.cal-cancelled { background: var(--red-bg); color: var(--red-dark); text-decoration: line-through; }
 
 .editor-wrap { position: relative; }
+/* Editor layout: Tools on the left of the map, Properties on the right.
+   The panels sit outside the map (in normal flow), so zooming the map
+   can never push them over the rooms or leave them stranded mid-map. */
+.editor-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 320px;
+  gap: 1rem;
+  align-items: start;
+}
+.editor-layout:fullscreen {
+  background: #f1f5f9;
+  padding: 1rem;
+  overflow: auto;
+}
+.editor-layout .editor-tools,
+.editor-layout .editor-panel {
+  position: sticky;
+  top: 76px;
+}
 .panel-head {
   display: flex; align-items: center; gap: .45rem; padding: .55rem .6rem;
   background: #f1f5f9; border-bottom: 1px solid var(--border);
-  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
 }
-.panel-head:active { cursor: grabbing; }
-.panel-grip { color: var(--muted); font-size: .95rem; }
 .panel-title { font-weight: 700; font-size: .92rem; }
-.panel-min {
-  margin-left: auto; width: 26px; height: 26px; flex: 0 0 auto;
-  border-radius: 8px; border: 1px solid var(--border); background: #fff;
-  font-size: .95rem; font-weight: 700; line-height: 1; cursor: pointer; color: var(--text);
-}
-.panel-min:hover { border-color: var(--blue-500); color: var(--blue-700); }
 .panel-body { padding: .55rem; }
-.panel-minimized .panel-body { display: none; }
-.panel-minimized .panel-head { border-bottom: 0; }
-.panel-dragging { box-shadow: var(--shadow-lg); }
 .editor-tools {
-  position: absolute; left: .7rem; top: .7rem; z-index: 5;
-  width: 176px; max-width: calc(100% - 1.4rem);
+  width: auto; max-width: none;
   background: #fff; border: 1px solid var(--border); border-radius: 12px;
   box-shadow: var(--shadow); overflow: hidden;
 }
@@ -441,8 +447,7 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .tool-btn.tool-add { background: var(--blue-100); color: var(--blue-700); }
 .tool-btn.tool-add:hover { border-color: var(--blue-500); }
 .editor-panel {
-  position: absolute; top: .7rem; right: .7rem; z-index: 6;
-  width: 320px; max-width: calc(100% - 1.4rem); padding: 0; overflow: hidden;
+  width: auto; max-width: none; padding: 0; overflow: hidden;
 }
 .editor-panel .panel-body { padding: .9rem 1rem 1rem; }
 .editor-legend {
@@ -609,6 +614,13 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
     background: rgba(15, 23, 42, .45);
   }
   .map-layout, .grid-2, .rd-grid { grid-template-columns: 1fr; }
+  /* Editor on phones: tools as a wrapping row above the map, properties
+     below it — nothing floats over the map. */
+  .editor-layout { grid-template-columns: 1fr; }
+  .editor-layout .editor-tools,
+  .editor-layout .editor-panel { position: static; }
+  .editor-tools .panel-body { flex-direction: row; flex-wrap: wrap; }
+  .editor-tools .tool-btn { width: auto; flex: 1 1 auto; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .map-stats { grid-template-columns: repeat(2, 1fr); }
   .room-card-grid { grid-template-columns: 1fr; }
