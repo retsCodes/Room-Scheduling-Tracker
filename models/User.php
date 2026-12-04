@@ -40,20 +40,65 @@ final class User
     }
 
     
-    public function all(int $limit = 0, int $offset = 0): array
+    public function all(array $filters = [], int $limit = 0, int $offset = 0): array
     {
+        $params = [];
+        $where = $this->filterWhere($filters, $params);
         $sql = 'SELECT user_id, username, email, profile_img, role, section, org_name, phone_number
-             FROM tblUsers ORDER BY username';
+             FROM tblUsers' . ($where !== [] ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY username';
         if ($limit > 0) {
             $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . max(0, (int) $offset);
         }
-        return $this->db->all($sql);
+        return $this->db->all($sql, $params);
     }
 
-    public function countAll(): int
+    public function countAll(array $filters = []): int
     {
-        $row = $this->db->one('SELECT COUNT(*) AS n FROM tblUsers');
+        $params = [];
+        $where = $this->filterWhere($filters, $params);
+        $row = $this->db->one(
+            'SELECT COUNT(*) AS n FROM tblUsers' . ($where !== [] ? ' WHERE ' . implode(' AND ', $where) : ''),
+            $params
+        );
         return (int) ($row['n'] ?? 0);
+    }
+
+    // The WHERE behind the User List filters, shared by all() and
+    // countAll() so the pager and the list never disagree.
+    private function filterWhere(array $filters, array &$params): array
+    {
+        $where = [];
+        if (!empty($filters['search'])) {
+            $where[] = '(username LIKE ? OR email LIKE ?)';
+            $params[] = '%' . $filters['search'] . '%';
+            $params[] = '%' . $filters['search'] . '%';
+        }
+        if (!empty($filters['role']) && in_array($filters['role'], self::ROLES, true)) {
+            $where[] = 'role = ?';
+            $params[] = $filters['role'];
+        }
+        if (!empty($filters['section'])) {
+            $where[] = 'section = ?';
+            $params[] = $filters['section'];
+        }
+        if (!empty($filters['org_name'])) {
+            $where[] = 'org_name = ?';
+            $params[] = $filters['org_name'];
+        }
+        return $where;
+    }
+
+    // The values already in use, for the filter dropdowns.
+    public function distinctSections(): array
+    {
+        $rows = $this->db->all("SELECT DISTINCT section FROM tblUsers WHERE section IS NOT NULL AND section <> '' ORDER BY section");
+        return array_column($rows, 'section');
+    }
+
+    public function distinctOrgs(): array
+    {
+        $rows = $this->db->all("SELECT DISTINCT org_name FROM tblUsers WHERE org_name IS NOT NULL AND org_name <> '' ORDER BY org_name");
+        return array_column($rows, 'org_name');
     }
 
     // Accounts that can book rooms and manage schedules, for the organizer

@@ -1,5 +1,41 @@
 <h1>Users</h1>
 <p class="muted">Admin only. New accounts register as students; change roles here.</p>
+<form method="get" action="<?= url('users') ?>" class="card form">
+  <div class="grid-2">
+    <label>Search <input type="search" name="search" value="<?= e($filters['search'] ?? '') ?>"></label>
+    <label>Role
+      <select name="role">
+        <option value="">All roles</option>
+        <?php foreach (\App\Models\User::ROLES as $r): ?>
+          <option value="<?= e($r) ?>" <?= ($filters['role'] ?? '') === $r ? 'selected' : '' ?>><?= e(role_label($r)) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label>Section
+      <select name="section">
+        <option value="">All sections</option>
+        <?php foreach ($sections as $sec): ?>
+          <option <?= ($filters['section'] ?? '') === $sec ? 'selected' : '' ?>><?= e($sec) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label>Organization
+      <select name="org_name">
+        <option value="">All organizations</option>
+        <?php foreach ($orgs as $org): ?>
+          <option <?= ($filters['org_name'] ?? '') === $org ? 'selected' : '' ?>><?= e($org) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+  </div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <button class="btn btn-primary" type="submit">Filter</button>
+    <?php if ($filters !== []): ?><a class="btn" href="<?= url('users') ?>">Clear</a><?php endif; ?>
+  </div>
+</form>
+<?php if (empty($users)): ?>
+  <p class="muted">No users match.</p>
+<?php else: ?>
 <table class="table card">
   <thead><tr><th>Picture</th><th>Username</th><th>Email</th><th>Role</th><th>Section</th><th>Organization</th><th>Phone</th><th></th></tr></thead>
   <tbody>
@@ -17,4 +53,5 @@
   <?php endforeach; ?>
   </tbody>
 </table>
+<?php endif; ?>
 <?= pagination_links($pagination ?? []) ?>

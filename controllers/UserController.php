@@ -14,8 +14,23 @@ final class UserController
     public function index(): void
     {
         Auth::requireAdmin();
-        $pg = pagination($this->users->countAll(), 20);
-        view('users/index', ['title' => 'Users', 'users' => $this->users->all($pg['perPage'], $pg['offset']), 'layout' => 'admin', 'pagination' => $pg]);
+        $filters = [
+            'search' => trim((string) ($_GET['search'] ?? '')),
+            'role' => in_array($_GET['role'] ?? '', User::ROLES, true) ? $_GET['role'] : '',
+            'section' => trim((string) ($_GET['section'] ?? '')),
+            'org_name' => trim((string) ($_GET['org_name'] ?? '')),
+        ];
+        $filters = array_filter($filters, fn ($v) => $v !== '' && $v !== null);
+        $pg = pagination($this->users->countAll($filters), 20);
+        view('users/index', [
+            'title' => 'Users',
+            'users' => $this->users->all($filters, $pg['perPage'], $pg['offset']),
+            'sections' => $this->users->distinctSections(),
+            'orgs' => $this->users->distinctOrgs(),
+            'filters' => $filters,
+            'layout' => 'admin',
+            'pagination' => $pg,
+        ]);
     }
 
     public function show(int $id): void
