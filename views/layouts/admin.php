@@ -34,7 +34,7 @@ if ($current === '') {
 </header>
 <div class="app-shell">
   <aside class="sidebar admin">
-    <a class="brand" href="<?= url('admin') ?>"><span class="brand-mark">R</span><span class="brand-text">Room Scheduling<br>Tracker <span class="admin-badge">ADMIN</span></span></a>
+    <a class="brand" href="<?= url('admin') ?>"><span class="brand-mark">R</span><span class="brand-text">Room Scheduling<br>Tracker</span></a>
     <nav>
       <a href="<?= url('admin') ?>" class="<?= $current === 'admin' ? 'active' : '' ?>"><span class="nav-icon">📊</span> Dashboard</a>
       <p class="nav-section">Manage</p>
