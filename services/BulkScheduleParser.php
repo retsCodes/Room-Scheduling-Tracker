@@ -174,6 +174,7 @@ final class BulkScheduleParser
             $skipped[] = $entry;
         }
         usort($skipped, fn ($a, $b) => [$a['days'][0] ?? 8, $a['start_time'] ?? '99:99'] <=> [$b['days'][0] ?? 8, $b['start_time'] ?? '99:99']);
+        $this->assignSections($rows, $skipped, $subjects);
 
         return [
             'instructor' => $this->findInstructor($cells),
@@ -581,6 +582,97 @@ final class BulkScheduleParser
             return null;
         }
         return $subject['sections'][0];
+    }
+
+    // Sections from the summary, in the summary's own order: the summary
+    // lists a subject's sections in the order its classes run, so the
+    // first schedule of a duplicated subject gets the first section, the
+    // second schedule the second section, and so on. A class that changes
+    // rooms mid-session (same days, back-to-back times, different room)
+    // is one schedule, not two, so its rows share one section — but only
+    // merged while there are still more schedules than sections, so two
+    // genuinely different classes are never folded together.
+    private function assignSections(array &$rows, array &$skipped, array $subjects): void
+    {
+        $sectionsByCode = [];
+        foreach ($subjects as $subject) {
+            $code = $subject['code'];
+            if (!isset($sectionsByCode[$code])) {
+                $sectionsByCode[$code] = [];
+            }
+            foreach ($subject['sections'] as $s) {
+                if (!in_array($s, $sectionsByCode[$code], true)) {
+                    $sectionsByCode[$code][] = $s;
+                }
+            }
+        }
+        // Rows and would-be schedules (missing-room rows) of one subject
+        // share one ordering, so collect them together by reference.
+        $entries = [];
+        foreach ($rows as &$row) {
+            $entries[] = &$row;
+        }
+        foreach ($skipped as &$entry) {
+            if (($entry['kind'] ?? '') === 'missing_room') {
+                $entries[] = &$entry;
+            }
+        }
+        unset($row, $entry);
+        $bySubject = [];
+        foreach ($entries as &$entry) {
+            $code = $entry['subject_code'] ?? null;
+            if ($code === null || !isset($sectionsByCode[$code])) {
+                continue;
+            }
+            $bySubject[$code][] = &$entry;
+        }
+        unset($entry);
+        foreach ($bySubject as $code => $subjectEntries) {
+            $sections = $sectionsByCode[$code];
+            usort($subjectEntries, fn ($a, $b) => [$a['days'][0] ?? 8, $a['start_time']] <=> [$b['days'][0] ?? 8, $b['start_time']]);
+            // One session per entry, then fold room-change pairs together
+            // until the sessions match the sections in number. Sessions
+            // hold references to the real rows, so assigning a section
+            // here writes it back into the row (array_map/array_merge
+            // would copy the entries and lose the reference).
+            $sessions = [];
+            foreach ($subjectEntries as &$entry) {
+                $sessions[] = [&$entry];
+            }
+            unset($entry);
+            while (count($sessions) > count($sections)) {
+                $merged = false;
+                for ($i = 0; $i < count($sessions) - 1; $i++) {
+                    $a = end($sessions[$i]);
+                    $b = $sessions[$i + 1][0];
+                    if (($a['days'] ?? []) === ($b['days'] ?? [])
+                        && ($a['end_time'] ?? null) !== null && ($a['end_time'] ?? null) === ($b['start_time'] ?? null)
+                        && ($a['room_name'] ?? '') !== ($b['room_name'] ?? '')
+                    ) {
+                        foreach ($sessions[$i + 1] as &$moved) {
+                            $sessions[$i][] = &$moved;
+                        }
+                        unset($moved);
+                        array_splice($sessions, $i + 1, 1);
+                        $merged = true;
+                        break;
+                    }
+                }
+                if (!$merged) {
+                    break;
+                }
+            }
+            foreach ($sessions as $i => $session) {
+                $section = $sections[$i] ?? null;
+                foreach ($session as &$entry) {
+                    $entry['section'] = $section;
+                    $entry['section_note'] = $section === null
+                        ? 'The file lists several sections (' . implode(', ', $sections) . ') — this schedule had no section left; pick one when editing.'
+                        : null;
+                }
+                unset($entry);
+            }
+        }
     }
 
     private function sectionNote(?array $subject): ?string
