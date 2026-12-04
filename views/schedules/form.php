@@ -1,6 +1,10 @@
 <h1><?= $schedule ? 'Edit schedule' : 'New schedule' ?></h1>
 <form method="post" action="<?= $schedule ? url('schedules/' . (int) $schedule['schedule_id']) : url('schedules') ?>" class="card form">
   <?= csrf_field() ?>
+  <?php if (!empty($batch)): ?>
+  <input type="hidden" name="batch_id" value="<?= (int) $batch['batch_id'] ?>">
+  <p class="muted">Adding to the upload group "<?= e($batch['source_filename']) ?>" — this schedule will be part of that group.</p>
+  <?php endif; ?>
   <label>Title
     <input type="text" name="schedule_title" required maxlength="150" value="<?= e($schedule['schedule_title'] ?? '') ?>" placeholder="IT Department Meeting">
   </label>

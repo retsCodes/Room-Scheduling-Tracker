@@ -74,12 +74,29 @@ CREATE TABLE IF NOT EXISTS tblRooms (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------
+-- tblScheduleBatches — one row per uploaded Excel file (round 26, bulk
+-- uploads). Groups the schedules created from that file so they can be
+-- viewed, edited and deleted as a group.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tblScheduleBatches (
+  batch_id        INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  uploaded_by     INT UNSIGNED NOT NULL,
+  source_filename VARCHAR(255) NOT NULL,
+  instructor_name VARCHAR(255) NULL,
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (batch_id),
+  CONSTRAINT fk_batches_uploader FOREIGN KEY (uploaded_by)
+    REFERENCES tblUsers (user_id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
 -- tblSchedules — one row per schedule definition (the recurring series)
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tblSchedules (
   schedule_id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   organizer_id         INT UNSIGNED NOT NULL,
   organizer_text       VARCHAR(255) NULL,
+  batch_id             INT UNSIGNED NULL,
   room_id              INT UNSIGNED NOT NULL,
   schedule_title       VARCHAR(150) NOT NULL,
   schedule_description TEXT NULL,
@@ -96,10 +113,13 @@ CREATE TABLE IF NOT EXISTS tblSchedules (
   PRIMARY KEY (schedule_id),
   CONSTRAINT fk_schedules_organizer FOREIGN KEY (organizer_id)
     REFERENCES tblUsers (user_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_schedules_batch FOREIGN KEY (batch_id)
+    REFERENCES tblScheduleBatches (batch_id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_schedules_room FOREIGN KEY (room_id)
     REFERENCES tblRooms (room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   KEY idx_schedules_room_dates (room_id, start_date, end_date),
   KEY idx_schedules_organizer (organizer_id),
+  KEY idx_schedules_batch (batch_id),
   KEY idx_schedules_section (section),
   CONSTRAINT chk_schedules_time CHECK (end_time > start_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

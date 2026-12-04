@@ -48,10 +48,19 @@ CREATE TABLE IF NOT EXISTS tblRooms (
   UNIQUE (map_id, room_name)
 );
 
+CREATE TABLE IF NOT EXISTS tblScheduleBatches (
+  batch_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  uploaded_by     INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  source_filename VARCHAR(255) NOT NULL,
+  instructor_name VARCHAR(255),
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS tblSchedules (
   schedule_id          INTEGER PRIMARY KEY AUTOINCREMENT,
   organizer_id         INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   organizer_text       VARCHAR(255),
+  batch_id             INTEGER REFERENCES tblScheduleBatches(batch_id) ON DELETE CASCADE ON UPDATE CASCADE,
   room_id              INTEGER NOT NULL REFERENCES tblRooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   schedule_title       VARCHAR(150) NOT NULL,
   schedule_description TEXT,

@@ -43,6 +43,7 @@ if ($current === '') {
       <a href="<?= url('calendar') ?>" class="<?= $current === 'calendar' ? 'active' : '' ?>"><span class="nav-icon">🗓️</span><span class="nav-label">Calendar</span></a>
       <a href="<?= url('availability') ?>" class="<?= $current === 'availability' ? 'active' : '' ?>"><span class="nav-icon">🔍</span><span class="nav-label">Availability</span></a>
       <a href="<?= url('occurrences') ?>" class="<?= $current === 'occurrences' ? 'active' : '' ?>"><span class="nav-icon">🕘</span><span class="nav-label">Schedule History</span></a>
+      <?php if (\App\Core\Auth::canBook()): ?><a href="<?= url('batches') ?>" class="<?= $current === 'batches' ? 'active' : '' ?>"><span class="nav-icon">📥</span><span class="nav-label">Bulk Uploads</span></a><?php endif; ?>
       <p class="nav-section">Account</p>
       <a href="<?= url('profile') ?>" class="<?= $current === 'profile' ? 'active' : '' ?>"><span class="nav-icon">👤</span><span class="nav-label">My Profile</span></a>
     </nav>

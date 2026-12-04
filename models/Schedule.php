@@ -14,6 +14,32 @@ final class Schedule
     public function __construct(private Database $db) {}
 
     private static ?bool $hasSection = null;
+    private static ?bool $hasBatch = null;
+
+    // The batch_id column is added by migration 007. Until it is run,
+    // bulk-upload features degrade gracefully: schedules are created without
+    // a batch and batch filters simply match nothing.
+    public function hasBatchColumn(): bool
+    {
+        if (self::$hasBatch !== null) {
+            return self::$hasBatch;
+        }
+        try {
+            if ($this->db->driver() === 'sqlite') {
+                $cols = $this->db->all('PRAGMA table_info(tblSchedules)');
+                self::$hasBatch = (bool) array_filter(
+                    $cols, fn ($c) => ($c['name'] ?? '') === 'batch_id'
+                );
+            } else {
+                self::$hasBatch = $this->db->one(
+                    "SHOW COLUMNS FROM tblSchedules LIKE 'batch_id'"
+                ) !== null;
+            }
+        } catch (\Throwable) {
+            self::$hasBatch = false;
+        }
+        return self::$hasBatch;
+    }
 
     // The section column is added by migration 004. Until it is run on a
     // database, every section feature degrades gracefully: no badge, no
@@ -284,6 +310,10 @@ final class Schedule
             $where[] = 's.section = ?';
             $params[] = $filters['section'];
         }
+        if (!empty($filters['batch_id']) && $this->hasBatchColumn()) {
+            $where[] = 's.batch_id = ?';
+            $params[] = (int) $filters['batch_id'];
+        }
         if ($where) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
@@ -321,6 +351,10 @@ final class Schedule
             $cols[] = 'organizer_text';
             $vals[] = self::normalizeOrganizerText($data['organizer_text'] ?? null);
         }
+        if ($this->hasBatchColumn() && array_key_exists('batch_id', $data)) {
+            $cols[] = 'batch_id';
+            $vals[] = $data['batch_id'] ? (int) $data['batch_id'] : null;
+        }
         $this->db->run(
             'INSERT INTO tblSchedules (' . implode(', ', $cols) . ') VALUES ('
             . implode(', ', array_fill(0, count($cols), '?')) . ')',
@@ -349,6 +383,10 @@ final class Schedule
         if (array_key_exists('organizer_text', $data) && $this->hasOrganizerTextColumn()) {
             $sets[] = 'organizer_text = ?';
             $params[] = self::normalizeOrganizerText($data['organizer_text']);
+        }
+        if (array_key_exists('batch_id', $data) && $this->hasBatchColumn()) {
+            $sets[] = 'batch_id = ?';
+            $params[] = $data['batch_id'] ? (int) $data['batch_id'] : null;
         }
         $params[] = $id;
         $this->db->run(
@@ -387,6 +425,17 @@ final class Schedule
         $this->db->run(
             'UPDATE tblSchedules SET admin_confirmed = ? WHERE schedule_id = ?',
             [$confirmed ? 1 : 0, $id]
+        );
+    }
+
+    public function setBatch(int $id, ?int $batchId): void
+    {
+        if (!$this->hasBatchColumn()) {
+            return;
+        }
+        $this->db->run(
+            'UPDATE tblSchedules SET batch_id = ? WHERE schedule_id = ?',
+            [$batchId, $id]
         );
     }
 

@@ -7,6 +7,7 @@ use App\Core\Auth;
 use App\Core\Database;
 use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\ScheduleBatch;
 use App\Models\ScheduleException;
 use App\Models\ScheduleOccurrence;
 use App\Models\User;
@@ -23,7 +24,8 @@ final class ScheduleController
         private Room $rooms,
         private RecurrenceService $recurrence,
         private AvailabilityService $availability,
-        private User $users
+        private User $users,
+        private ScheduleBatch $batches
     ) {}
 
     // Who can manage a schedule: admins, its creator, and any account
@@ -115,9 +117,17 @@ final class ScheduleController
             'start_time' => preg_match('/^\d{2}:\d{2}$/', (string) ($_GET['start_time'] ?? '')) ? $_GET['start_time'] : '09:00',
             'end_time' => preg_match('/^\d{2}:\d{2}$/', (string) ($_GET['end_time'] ?? '')) ? $_GET['end_time'] : '10:00',
         ];
+        // ?batch_id= — creating one schedule inside an upload group.
+        $batch = null;
+        if (!empty($_GET['batch_id'])) {
+            $candidate = $this->batches->find((int) $_GET['batch_id']);
+            if ($candidate !== null && $this->batches->canManage($candidate, Auth::id(), Auth::isAdmin())) {
+                $batch = $candidate;
+            }
+        }
         view('schedules/form', [
             'title' => 'New schedule', 'schedule' => null, 'rooms' => $this->rooms->all(null, true),
-            'prefill' => $prefill,
+            'prefill' => $prefill, 'batch' => $batch,
             'organizerUsers' => $this->users->bookable(),
             'organizerIds' => [],
             'showOrganizerFields' => $this->schedules->hasOrganizersTable() && $this->schedules->hasOrganizerTextColumn(),
@@ -142,6 +152,14 @@ final class ScheduleController
         } else {
             $data['organizer_text'] = null;
             $data['organizer_ids'] = [];
+        }
+        // Adding one schedule to an upload group (from the batch page):
+        // only the group's uploader or an admin may do it.
+        if (!empty($_POST['batch_id'])) {
+            $batch = $this->batches->find((int) $_POST['batch_id']);
+            if ($batch !== null && $this->batches->canManage($batch, Auth::id(), Auth::isAdmin())) {
+                $data['batch_id'] = (int) $batch['batch_id'];
+            }
         }
         $dates = $this->recurrence->datesFor(
             $data + ['schedule_id' => 0],

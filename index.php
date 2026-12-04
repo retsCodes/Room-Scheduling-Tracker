@@ -37,6 +37,7 @@ use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\AvailabilityController;
 use App\Core\Auth;
+use App\Controllers\BulkScheduleController;
 use App\Controllers\DashboardController;
 use App\Controllers\MapController;
 use App\Controllers\OccurrenceController;
@@ -48,6 +49,7 @@ use App\Core\Database;
 use App\Models\Map;
 use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\ScheduleBatch;
 use App\Models\ScheduleException;
 use App\Models\ScheduleOccurrence;
 use App\Models\User;
@@ -96,6 +98,7 @@ $users       = new User($db);
 $maps        = new Map($db);
 $rooms       = new Room($db);
 $schedules   = new Schedule($db);
+$batches     = new ScheduleBatch($db);
 $occurrences = new ScheduleOccurrence($db);
 $exceptions  = new ScheduleException($db);
 $recurrence  = new RecurrenceService($occurrences, $exceptions);
@@ -106,7 +109,8 @@ $adminCtl    = new AdminController($users, $rooms, $maps, $schedules, $occurrenc
 $dashboard   = new DashboardController($db, $occurrences, $schedules, $rooms, $maps, $availability);
 $mapCtl      = new MapController($maps, $rooms, $occurrences);
 $roomCtl     = new RoomController($rooms, $maps, $occurrences);
-$scheduleCtl = new ScheduleController($db, $schedules, $occurrences, $exceptions, $rooms, $recurrence, $availability, $users);
+$scheduleCtl = new ScheduleController($db, $schedules, $occurrences, $exceptions, $rooms, $recurrence, $availability, $users, $batches);
+$bulkCtl     = new BulkScheduleController($db, $batches, $schedules, $rooms, $recurrence, $availability, $users);
 $occCtl      = new OccurrenceController($occurrences);
 $availCtl    = new AvailabilityController($availability, $rooms, $maps);
 $userCtl     = new UserController($users);
@@ -243,6 +247,22 @@ try {
         $scheduleCtl->storeException((int) $p['id']);
     } elseif (($p = $match($segments, 'schedules/{id}/exceptions/{exceptionId}/delete')) && $isPost) {
         $scheduleCtl->deleteException((int) $p['id'], (int) $p['exceptionId']);
+    } elseif ($path === 'batches' && !$isPost) {
+        $bulkCtl->index();
+    } elseif ($path === 'batches/upload' && !$isPost) {
+        $bulkCtl->uploadForm();
+    } elseif ($path === 'batches/upload' && $isPost) {
+        $bulkCtl->parse();
+    } elseif ($path === 'batches/preview' && !$isPost) {
+        $bulkCtl->preview();
+    } elseif ($path === 'batches/confirm' && $isPost) {
+        $bulkCtl->confirm();
+    } elseif (($p = $match($segments, 'batches/{id}')) && !$isPost) {
+        $bulkCtl->show((int) $p['id']);
+    } elseif (($p = $match($segments, 'batches/{id}/delete')) && $isPost) {
+        $bulkCtl->destroy((int) $p['id']);
+    } elseif (($p = $match($segments, 'batches/{id}/remove/{scheduleId}')) && $isPost) {
+        $bulkCtl->remove((int) $p['id'], (int) $p['scheduleId']);
     } elseif ($path === 'occurrences' && !$isPost) {
         $occCtl->index();
     } elseif (($p = $match($segments, 'occurrences/{id}/status')) && $isPost) {
