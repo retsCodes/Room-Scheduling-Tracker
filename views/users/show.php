@@ -6,6 +6,13 @@
   </div>
 </div>
 <div class="card">
+  <div class="avatar">
+    <?php if (!empty($user['profile_img'])): ?>
+      <img src="<?= e(img_url($user['profile_img'])) ?>" alt="Profile picture">
+    <?php else: ?>
+      <span class="avatar-silhouette">👤</span>
+    <?php endif; ?>
+  </div>
   <p><strong>Username:</strong> <?= e($user['username']) ?></p>
   <p><strong>Email:</strong> <?= e($user['email']) ?></p>
   <p><strong>Role:</strong> <?= e(role_label($user['role'])) ?></p>
