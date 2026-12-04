@@ -35,19 +35,30 @@
 <?php if (empty($schedules)): ?>
   <p class="muted">No schedules match.<?php if (\App\Core\Auth::canBook()): ?> <a href="<?= url('schedules/create') ?>">Create the first one</a>.<?php endif; ?></p>
 <?php else: ?>
-<table class="table card">
+<table class="table card table-schedules">
+  <colgroup>
+    <col style="width:10%">
+    <col style="width:9%">
+    <col style="width:13%">
+    <col style="width:21%">
+    <col style="width:15%">
+    <col style="width:11%">
+    <col style="width:10%">
+    <col style="width:11%">
+  </colgroup>
   <thead><tr><th>Title</th><th class="nowrap">Room</th><th>Recurrence</th><th class="nowrap">Dates</th><th class="nowrap">Time</th><th>Organizer</th><th>Status</th><th>Confirmed</th></tr></thead>
   <tbody>
   <?php foreach ($schedules as $s): ?>
+    <?php $recFull = recurrence_label($s['recurrence_type']) . ($s['recurrence_type'] === 'weekly' && !empty($s['days']) ? ' (' . implode(', ', array_map('day_name', $s['days'])) . ')' : ''); ?>
     <tr>
-      <td data-label="Title"><div class="title-cell"><a class="title-text" href="<?= url('schedules/' . (int) $s['schedule_id']) ?>"><?= e($s['schedule_title']) ?></a><?php if (!empty($s['section'])): ?><span class="badge badge-blue"><?= e($s['section']) ?></span><?php endif; ?></div></td>
+      <td data-label="Title"><div class="title-cell"><a class="title-text" title="<?= e($s['schedule_title']) ?>" href="<?= url('schedules/' . (int) $s['schedule_id']) ?>"><?= e($s['schedule_title']) ?></a><?php if (!empty($s['section'])): ?><span class="badge badge-blue"><?= e($s['section']) ?></span><?php endif; ?></div></td>
       <td data-label="Room" class="nowrap"><?= e($s['room_name']) ?></td>
-      <td data-label="Recurrence"><?= e(recurrence_label($s['recurrence_type'])) ?><?php if ($s['recurrence_type'] === 'weekly' && !empty($s['days'])): ?> (<?= implode(', ', array_map('day_name', $s['days'])) ?>)<?php endif; ?></td>
+      <td data-label="Recurrence" class="nowrap cell-ellipsis" title="<?= e($recFull) ?>"><?= $s['recurrence_type'] === 'weekly' && !empty($s['days']) ? e(implode(', ', array_map('day_name', $s['days']))) : e(recurrence_label($s['recurrence_type'])) ?></td>
       <td data-label="Dates" class="nowrap"><?= e($s['start_date']) ?><?= $s['end_date'] ? ' → ' . e($s['end_date']) : '' ?></td>
-      <td data-label="Time" class="nowrap"><?= time_12h($s['start_time']) ?>–<?= time_12h($s['end_time']) ?></td>
-      <td data-label="Organizer"><?= e($s['display_organizer'] ?? $s['organizer_name']) ?></td>
+      <td data-label="Time" class="nowrap"><?= time_range_12h($s['start_time'], $s['end_time']) ?></td>
+      <td data-label="Organizer" class="nowrap cell-ellipsis" title="<?= e($s['display_organizer'] ?? $s['organizer_name']) ?>"><?= e($s['display_organizer'] ?? $s['organizer_name']) ?></td>
       <td data-label="Status"><?= !empty($s['is_finished']) ? '<span class="badge badge-grey">Finished</span>' : status_badge($s['schedule_status']) ?></td>
-      <td data-label="Confirmed"><?= confirm_badge($s['admin_confirmed'] ?? 0) ?></td>
+      <td data-label="Confirmed"><?= confirm_badge($s['admin_confirmed'] ?? 0, true) ?></td>
     </tr>
   <?php endforeach; ?>
   </tbody>

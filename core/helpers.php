@@ -114,6 +114,21 @@ function time_12h(string $time): string
     return $ts === false ? $time : date('g:i A', $ts);
 }
 
+// A compact one-line time range for the Schedules table (round 41):
+// "10:00–11:30 AM" when both ends share the period, "10:00 AM–1:00 PM"
+// when they do not. Same times, less width, still unambiguous.
+function time_range_12h(string $start, string $end): string
+{
+    $a = time_12h($start);
+    $b = time_12h($end);
+    if (preg_match('/^(\d{1,2}:\d{2})\s*([AP]M)$/i', $a, $ma)
+        && preg_match('/^(\d{1,2}:\d{2})\s*([AP]M)$/i', $b, $mb)
+        && strtoupper($ma[2]) === strtoupper($mb[2])) {
+        return $ma[1] . '–' . $mb[1] . ' ' . strtoupper($mb[2]);
+    }
+    return $a . '–' . $b;
+}
+
 
 function ordinal(int $n): string
 {
@@ -134,10 +149,15 @@ function recurrence_label(string $type): string
     ][$type] ?? ucfirst(str_replace('_', ' ', $type));
 }
 
-function confirm_badge($confirmed): string
+function confirm_badge($confirmed, bool $compact = false): string
 {
-    return ((int) $confirmed === 1)
-        ? '<span class="badge badge-green">✓ Admin confirmed</span>'
+    if ((int) $confirmed === 1) {
+        return $compact
+            ? '<span class="badge badge-green" title="Admin confirmed">✓ Confirmed</span>'
+            : '<span class="badge badge-green">✓ Admin confirmed</span>';
+    }
+    return $compact
+        ? '<span class="badge badge-amber" title="Awaiting confirmation">Awaiting</span>'
         : '<span class="badge badge-amber">Awaiting confirmation</span>';
 }
 

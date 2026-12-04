@@ -253,6 +253,19 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .title-cell { display: flex; align-items: center; gap: .5rem; max-width: 360px; }
 .title-cell .title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .title-cell .badge { flex: 0 0 auto; }
+
+/* Schedules table (round 41): fixed layout so the 8 columns always fit
+   their container instead of sizing by content and overflowing off-screen.
+   Column widths come from the <colgroup> in views/schedules/index.php and
+   sum to 100%. Cells are vertically centred, DATES/TIME stay on one line,
+   long values truncate with an ellipsis (full text in a title tooltip), the
+   section pill always stays inline beside the truncated title, and the
+   header sticks just under the 60px app header while scrolling. */
+.table-schedules { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.table-schedules th, .table-schedules td { vertical-align: middle; font-size: .9rem; padding: .6rem .7rem; }
+.table-schedules thead th { position: sticky; top: var(--header-h); z-index: 5; }
+.table-schedules .cell-ellipsis { overflow: hidden; text-overflow: ellipsis; }
+.table-schedules .title-cell { max-width: none; min-width: 0; flex-wrap: nowrap; }
 .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: 0 0 11px; }
 .dot-confirmed { background: #60a5fa; box-shadow: 0 0 0 3px #dbeafe; }
 .dot-free { background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); }
