@@ -251,6 +251,8 @@ try {
         $bulkCtl->index();
     } elseif ($path === 'batches/upload' && !$isPost) {
         $bulkCtl->uploadForm();
+    } elseif ($path === 'batches/template' && !$isPost) {
+        $bulkCtl->template();
     } elseif ($path === 'batches/upload' && $isPost) {
         $bulkCtl->parse();
     } elseif ($path === 'batches/preview' && !$isPost) {

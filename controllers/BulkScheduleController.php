@@ -12,6 +12,7 @@ use App\Models\ScheduleBatch;
 use App\Models\User;
 use App\Services\AvailabilityService;
 use App\Services\BulkScheduleParser;
+use App\Services\BulkUploadTemplate;
 use App\Services\RecurrenceService;
 
 // Bulk schedule uploads (round 26): an admin or teacher uploads a faculty
@@ -46,6 +47,24 @@ final class BulkScheduleController
     {
         Auth::requireCanBook();
         view('batches/upload', ['title' => 'Bulk upload schedules']);
+    }
+
+    // Blank faculty loading form, built in the same layout the bulk upload
+    // reads, so an admin can fill it in and upload it as-is.
+    public function template(): void
+    {
+        Auth::requireCanBook();
+        try {
+            $bytes = BulkUploadTemplate::build();
+        } catch (\Throwable $e) {
+            flash('error', 'Could not build the template file: ' . $e->getMessage());
+            redirect('batches/upload');
+        }
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="faculty-loading-form-template.xlsx"');
+        header('Content-Length: ' . strlen($bytes));
+        echo $bytes;
+        exit;
     }
 
     public function parse(): void

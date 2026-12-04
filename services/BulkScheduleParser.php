@@ -178,6 +178,12 @@ final class BulkScheduleParser
                 if (self::norm((string) $v) === $label) {
                     for ($cc = $c + 1; $cc <= $c + 6; $cc++) {
                         $next = $row[$cc] ?? null;
+                        // Skip the label itself: merged labels expand into
+                        // the cells beside them, so a blank value cell can
+                        // read back as the label text.
+                        if (is_string($next) && self::norm($next) === $label) {
+                            continue;
+                        }
                         if (is_string($next) && trim($next) !== '') {
                             return trim($next);
                         }
@@ -306,29 +312,19 @@ final class BulkScheduleParser
         // Longest room name first, so "SLAB 3" wins over a shorter suffix.
         $rooms = $this->rooms;
         usort($rooms, fn ($a, $b) => strlen(self::normRoom($b['room_name'])) <=> strlen(self::normRoom($a['room_name'])));
-        foreach ($rooms as $room) {
-            $rn = self::normRoom($room['room_name']);
-            if ($rn === '' || !str_ends_with(self::normRoom($text), $rn)) {
-                continue;
-            }
-            // The room name as a pattern: spaces in the name are optional
-            // separators, so "SLAB 3" matches "SLAB3" and "SLAB 3".
-            $chars = preg_split('//u', $room['room_name'], -1, PREG_SPLIT_NO_EMPTY) ?: [];
-            $parts = [];
-            foreach ($chars as $ch) {
-                if ($ch === ' ' || $ch === '-' || $ch === '_') {
+        // Pass 1: the room's name as written ("Room 301"); pass 2: the same
+        // name with a leading "Room" stripped ("301"), which is how loading
+        // forms write it.
+        foreach ([false, true] as $stripped) {
+            foreach ($rooms as $room) {
+                $full = self::normRoom($room['room_name']);
+                $name = $stripped ? self::canonicalRoom($room['room_name']) : $full;
+                if ($name === '' || ($stripped && $name === $full)) {
                     continue;
                 }
-                $parts[] = preg_quote($ch, '/');
-            }
-            if (!$parts) {
-                continue;
-            }
-            $pattern = implode('\s*', $parts);
-            if (preg_match('/^(.*?)\s*(?:-\s*)?' . $pattern . '$/i', $text, $m)) {
-                $short = trim($m[1]);
-                if ($short !== '') {
-                    return [$short, $room['room_name']];
+                $hit = $this->tryRoomSuffix($text, $room['room_name'], $name);
+                if ($hit !== null) {
+                    return $hit;
                 }
             }
         }
@@ -360,11 +356,38 @@ final class BulkScheduleParser
         return null;
     }
 
+    // Try one room name as a suffix of the cell text. The name as a
+    // pattern: spaces in the name are optional separators, so "SLAB 3"
+    // matches "SLAB3" and "SLAB 3". The lookbehind keeps a bare number
+    // from matching inside a longer one ("301" must not match "1301").
+    private function tryRoomSuffix(string $text, string $roomName, string $matchName): ?array
+    {
+        if (!str_ends_with(self::normRoom($text), $matchName)) {
+            return null;
+        }
+        $chars = preg_split('//u', $matchName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $parts = [];
+        foreach ($chars as $ch) {
+            $parts[] = preg_quote($ch, '/');
+        }
+        if (!$parts) {
+            return null;
+        }
+        $pattern = implode('\s*', $parts);
+        if (preg_match('/^(.*?)(?<![A-Za-z0-9])\s*(?:-\s*)?' . $pattern . '$/i', $text, $m)) {
+            $short = trim($m[1]);
+            if ($short !== '') {
+                return [$short, $roomName];
+            }
+        }
+        return null;
+    }
+
     private function matchRoom(string $name): ?array
     {
-        $want = self::normRoom($name);
+        $want = self::canonicalRoom($name);
         foreach ($this->rooms as $room) {
-            if (self::normRoom($room['room_name']) === $want) {
+            if (self::canonicalRoom($room['room_name']) === $want) {
                 return $room;
             }
         }
@@ -452,6 +475,19 @@ final class BulkScheduleParser
     private static function normRoom(string $s): string
     {
         return strtoupper(preg_replace('/[\s\-_]+/', '', $s) ?? '');
+    }
+
+    // "Room 301" -> "301": a leading "Room" is just a label, and loading
+    // forms write the bare number ("301", "105"). Only stripped when the
+    // rest starts with a digit, so a room actually called e.g. "Roommate"
+    // keeps its name.
+    private static function canonicalRoom(string $s): string
+    {
+        $n = self::normRoom($s);
+        if (preg_match('/^ROOM(\d.*)$/', $n, $m)) {
+            return $m[1];
+        }
+        return $n;
     }
 
     // Words, splitting letter/digit boundaries too ("PROJECT1" -> PROJECT, 1).

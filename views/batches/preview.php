@@ -9,7 +9,11 @@
   <p class="muted">These become weekly recurring schedules. Overlaps with existing bookings are allowed, as usual — an admin confirms which one goes ahead.</p>
 </div>
 <?php if (empty($preview['rows'])): ?>
-  <p class="muted">Nothing could be turned into a schedule from this file.</p>
+  <p class="muted">The file was read, but none of its class blocks could be turned into a schedule yet — see the skipped rows below for why.</p>
+  <?php $missing = 0; foreach ($preview['skipped'] as $s) { if (str_contains($s['reason'], 'does not exist in the system')) $missing++; } ?>
+  <?php if ($missing > 0): ?>
+  <p><strong><?= $missing ?> row(s) were skipped because the room does not exist in the system yet.</strong> Import the floor maps for those rooms first (or create the rooms), then upload the file again — the rest of the file already reads fine.</p>
+  <?php endif; ?>
 <?php else: ?>
 <h2><?= count($preview['rows']) ?> schedule(s) will be created</h2>
 <table class="table card">

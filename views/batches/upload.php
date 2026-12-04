@@ -1,6 +1,6 @@
 <div class="page-head">
   <h1>Bulk upload schedules</h1>
-  <a class="btn" href="<?= url('batches') ?>">All uploads</a>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn" href="<?= url('batches/template') ?>">⬇ Download blank template (.xlsx)</a><a class="btn" href="<?= url('batches') ?>">All uploads</a></div>
 </div>
 <form method="post" action="<?= url('batches/upload') ?>" enctype="multipart/form-data" class="card form">
   <?= csrf_field() ?>
