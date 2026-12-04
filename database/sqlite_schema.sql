@@ -130,3 +130,19 @@ CREATE TABLE IF NOT EXISTS tblSessions (
   PRIMARY KEY (id)
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_activity ON tblSessions(last_activity);
+
+-- ---------------------------------------------------------------------------
+-- tblNotifications — in-app notifications (round 39)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tblNotifications (
+  notification_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id         INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  type            VARCHAR(50) NOT NULL,
+  title           VARCHAR(255) NOT NULL,
+  body            TEXT,
+  link            VARCHAR(255),
+  schedule_id     INTEGER REFERENCES tblSchedules(schedule_id) ON DELETE SET NULL ON UPDATE CASCADE,
+  is_read         INTEGER NOT NULL DEFAULT 0,
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON tblNotifications(user_id, is_read, created_at);

@@ -12,6 +12,7 @@ use App\Models\ScheduleException;
 use App\Models\ScheduleOccurrence;
 use App\Models\User;
 use App\Services\AvailabilityService;
+use App\Services\NotificationService;
 use App\Services\RecurrenceService;
 
 final class ScheduleController
@@ -25,7 +26,8 @@ final class ScheduleController
         private RecurrenceService $recurrence,
         private AvailabilityService $availability,
         private User $users,
-        private ScheduleBatch $batches
+        private ScheduleBatch $batches,
+        private NotificationService $notif
     ) {}
 
     // Who can manage a schedule: admins, its creator, and any account
@@ -182,6 +184,12 @@ final class ScheduleController
         if ($conflicts) {
             $msg .= ' It overlaps ' . count($conflicts) . ' existing booking(s) - an admin can confirm which one goes ahead.';
         }
+        $this->notif->notifyScheduleChange(
+            $saved, Auth::id(), Auth::isAdmin(), 'schedule_created',
+            'New schedule: "' . $saved['schedule_title'] . '"',
+            $this->scheduleLine($saved) . ' · by ' . (Auth::user()['username'] ?? '') . ' · awaiting confirmation',
+            'schedules/' . $id
+        );
         flash('success', $msg);
         redirect('schedules/' . $id);
     }
@@ -255,6 +263,13 @@ final class ScheduleController
         if ($conflicts) {
             $msg .= ' It now overlaps ' . count($conflicts) . ' existing booking(s) - an admin can confirm which one goes ahead.';
         }
+        $changes = $this->changeSummary($existing, $data);
+        $this->notif->notifyScheduleChange(
+            $saved, Auth::id(), Auth::isAdmin(), 'schedule_edited',
+            'Schedule edited: "' . $saved['schedule_title'] . '"',
+            !empty($changes) ? 'Changed: ' . implode('; ', $changes) : 'The schedule details were updated.',
+            'schedules/' . $id
+        );
         flash('success', $msg);
         redirect('schedules/' . $id);
     }
@@ -267,12 +282,19 @@ final class ScheduleController
             flash('error', 'Invalid request.');
             redirect('schedules/' . $id);
         }
-        if ($this->schedules->find($id) === null) {
+        $schedule = $this->schedules->find($id);
+        if ($schedule === null) {
             flash('error', 'Schedule not found.');
             redirect('schedules');
         }
         $confirmed = ($_POST['confirmed'] ?? '') === '1';
         $this->schedules->setConfirmed($id, $confirmed);
+        $this->notif->notifyScheduleChange(
+            $schedule, Auth::id(), true, $confirmed ? 'schedule_confirmed' : 'schedule_unconfirmed',
+            ($confirmed ? 'Schedule confirmed: "' : 'Confirmation removed: "') . $schedule['schedule_title'] . '"',
+            $this->scheduleLine($schedule) . ($confirmed ? '' : ' · it is no longer confirmed'),
+            'schedules/' . $id
+        );
         flash('success', $confirmed ? 'Schedule confirmed by admin.' : 'Admin confirmation removed.');
         redirect('schedules/' . $id);
     }
@@ -284,12 +306,20 @@ final class ScheduleController
             flash('error', 'Invalid request.');
             redirect('schedules');
         }
+        $schedule = $this->schedules->find($id);
         $this->schedules->delete($id);
+        if ($schedule !== null) {
+            $this->notif->notifyScheduleChange(
+                $schedule, Auth::id(), Auth::isAdmin(), 'schedule_deleted',
+                'Schedule deleted: "' . $schedule['schedule_title'] . '"',
+                $this->scheduleLine($schedule) . ' · by ' . (Auth::user()['username'] ?? ''),
+                'schedules', false
+            );
+        }
         flash('success', 'Schedule deleted.');
         redirect('schedules');
     }
 
-    
     public function cancel(int $id): void
     {
         Auth::requireCanBook();
@@ -297,8 +327,19 @@ final class ScheduleController
             flash('error', 'Invalid request.');
             redirect('schedules');
         }
+        $schedule = $this->schedules->find($id);
+        if ($schedule === null) {
+            flash('error', 'Schedule not found.');
+            redirect('schedules');
+        }
         $this->schedules->setStatus($id, 'cancelled');
         $this->occurrences->deleteFutureForSchedule($id, date('Y-m-d'));
+        $this->notif->notifyScheduleChange(
+            $schedule, Auth::id(), Auth::isAdmin(), 'schedule_cancelled',
+            'Schedule cancelled: "' . $schedule['schedule_title'] . '"',
+            $this->scheduleLine($schedule) . ' · by ' . (Auth::user()['username'] ?? ''),
+            'schedules/' . $id
+        );
         flash('success', 'Schedule cancelled.');
         redirect('schedules/' . $id);
     }
@@ -362,6 +403,62 @@ final class ScheduleController
             redirect('schedules/' . $id);
         }
         flash('success', count($rows) === 1 ? 'Exception saved and occurrences updated.' : count($rows) . ' exceptions saved and occurrences updated.');
+        $lines = [];
+        foreach (array_slice($rows, 0, 3) as $row) {
+            $d = date('M j, Y', strtotime($row['original_date']));
+            if ($row['exception_type'] === 'moved') {
+                $line = 'Moved: ' . $d;
+                if (!empty($row['new_date'])) {
+                    $line .= ' → ' . date('M j, Y', strtotime($row['new_date']));
+                }
+                if (!empty($row['new_room_id'])) {
+                    $nr = $this->rooms->find((int) $row['new_room_id']);
+                    $line .= ' · ' . ($nr['room_name'] ?? '');
+                }
+                if (!empty($row['new_start_time']) && !empty($row['new_end_time'])) {
+                    $line .= ' · ' . time_12h($row['new_start_time']) . '–' . time_12h($row['new_end_time']);
+                }
+            } elseif ($row['exception_type'] === 'skipped') {
+                $line = 'Skipped: ' . $d;
+            } else {
+                $line = 'Changed: ' . $d;
+                if (!empty($row['new_room_id'])) {
+                    $nr = $this->rooms->find((int) $row['new_room_id']);
+                    $line .= ' · ' . ($nr['room_name'] ?? '');
+                }
+                if (!empty($row['new_start_time']) && !empty($row['new_end_time'])) {
+                    $line .= ' · ' . time_12h($row['new_start_time']) . '–' . time_12h($row['new_end_time']);
+                }
+            }
+            if (!empty($row['exception_reason'])) {
+                $line .= ' (' . $row['exception_reason'] . ')';
+            }
+            $lines[] = $line;
+        }
+        if (count($rows) > 3) {
+            $lines[] = 'and ' . (count($rows) - 3) . ' more change(s).';
+        }
+        $type = 'schedule_changed';
+        foreach ($rows as $row) {
+            if ($row['exception_type'] === 'moved') {
+                $type = 'schedule_moved';
+                break;
+            }
+        }
+        if ($type === 'schedule_changed') {
+            foreach ($rows as $row) {
+                if ($row['exception_type'] === 'skipped') {
+                    $type = 'schedule_skipped';
+                    break;
+                }
+            }
+        }
+        $this->notif->notifyScheduleChange(
+            $schedule, Auth::id(), Auth::isAdmin(), $type,
+            'Schedule changed: "' . $schedule['schedule_title'] . '"',
+            implode("\n", $lines),
+            'schedules/' . $id
+        );
         redirect('schedules/' . $id);
     }
 
@@ -390,7 +487,68 @@ final class ScheduleController
             redirect('schedules/' . $id);
         }
         flash('success', 'Exception removed and occurrences updated.');
+        $this->notif->notifyScheduleChange(
+            $schedule, Auth::id(), Auth::isAdmin(), 'exception_removed',
+            'Schedule change removed: "' . $schedule['schedule_title'] . '"',
+            'The ' . $ex['exception_type'] . ' change for ' . date('M j, Y', strtotime($ex['original_date'])) . ' was removed — the original booking is back.',
+            'schedules/' . $id
+        );
         redirect('schedules/' . $id);
+    }
+
+    // One line describing a schedule, for notification bodies.
+    private function scheduleLine(array $schedule): string
+    {
+        $days = implode(', ', array_map(fn ($d) => day_name((int) $d), $schedule['days'] ?? []));
+        $line = (string) ($schedule['room_name'] ?? '');
+        if ($days !== '') {
+            $line .= ' · ' . $days;
+        }
+        $line .= ' · ' . time_12h((string) $schedule['start_time']) . '–' . time_12h((string) $schedule['end_time']);
+        return $line;
+    }
+
+    // What changed between the old schedule and the new form data, as a
+    // human-readable list, for the edit notification.
+    private function changeSummary(array $old, array $new): array
+    {
+        $changes = [];
+        if ((string) ($old['schedule_title'] ?? '') !== (string) ($new['schedule_title'] ?? '')) {
+            $changes[] = 'Title: "' . $old['schedule_title'] . '" → "' . $new['schedule_title'] . '"';
+        }
+        if ((int) ($old['room_id'] ?? 0) !== (int) ($new['room_id'] ?? 0)) {
+            $newRoom = $this->rooms->find((int) ($new['room_id'] ?? 0));
+            $changes[] = 'Room: ' . ($old['room_name'] ?? '') . ' → ' . ($newRoom['room_name'] ?? '');
+        }
+        if (($old['start_date'] ?? '') !== ($new['start_date'] ?? '')) {
+            $changes[] = 'Starts: ' . ($old['start_date'] ?? '') . ' → ' . ($new['start_date'] ?? '');
+        }
+        if (($old['end_date'] ?? '') !== ($new['end_date'] ?? '')) {
+            $changes[] = 'Ends: ' . ($old['end_date'] ?? 'open-ended') . ' → ' . ($new['end_date'] ?? 'open-ended');
+        }
+        $oldTime = time_12h((string) $old['start_time']) . '–' . time_12h((string) $old['end_time']);
+        $newTime = time_12h((string) $new['start_time']) . '–' . time_12h((string) $new['end_time']);
+        if ($oldTime !== $newTime) {
+            $changes[] = 'Time: ' . $oldTime . ' → ' . $newTime;
+        }
+        $oldDays = array_map('intval', (array) ($old['days'] ?? []));
+        $newDays = array_map('intval', (array) ($new['days'] ?? []));
+        sort($oldDays);
+        sort($newDays);
+        if ($oldDays !== $newDays) {
+            $fmt = fn ($days) => implode(', ', array_map(fn ($d) => day_name((int) $d), $days));
+            $changes[] = 'Days: ' . $fmt($oldDays) . ' → ' . $fmt($newDays);
+        }
+        if (($old['section'] ?? null) !== ($new['section'] ?? null)) {
+            $changes[] = 'Section: ' . ($old['section'] ?? '—') . ' → ' . ($new['section'] ?? '—');
+        }
+        if (($old['schedule_status'] ?? '') !== ($new['schedule_status'] ?? '')) {
+            $changes[] = 'Status: ' . ($old['schedule_status'] ?? '') . ' → ' . ($new['schedule_status'] ?? '');
+        }
+        if (($old['recurrence_type'] ?? '') !== ($new['recurrence_type'] ?? '')) {
+            $changes[] = 'Repeats: ' . recurrence_label((string) $old['recurrence_type']) . ' → ' . recurrence_label((string) $new['recurrence_type']);
+        }
+        return $changes;
     }
 
     private function formData(): array

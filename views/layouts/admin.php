@@ -26,6 +26,7 @@ if ($current === '') {
     <button type="button" class="hamburger" data-sidebar-toggle aria-label="Toggle menu" aria-expanded="false">☰</button>
     <p class="page-title"><?= e($title ?? 'Admin') ?> <span class="admin-badge">ADMIN</span></p>
   </div>
+  <a class="notif-bell" href="<?= url('notifications') ?>" aria-label="Notifications" title="Notifications" style="margin-left:auto">🔔<?php if (($unreadNotifications ?? 0) > 0): ?><span class="notif-badge"><?= (int) $unreadNotifications ?></span><?php endif; ?></a>
   <div class="top-actions">
     <span class="muted"><?= e(date('l, F j, Y')) ?></span>
   </div>

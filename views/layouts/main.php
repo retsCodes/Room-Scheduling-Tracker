@@ -29,6 +29,7 @@ if ($current === '') {
     <a class="brand" href="<?= url('') ?>"><span class="brand-mark">R</span><span class="brand-text">Room Scheduling Tracker</span></a>
   </div>
   <div class="web-header-right">
+    <a class="notif-bell" href="<?= url('notifications') ?>" aria-label="Notifications" title="Notifications">🔔<?php if (($unreadNotifications ?? 0) > 0): ?><span class="notif-badge"><?= (int) $unreadNotifications ?></span><?php endif; ?></a>
     <span class="header-date muted"><?= e(date('l, F j, Y')) ?></span>
   </div>
 </header>

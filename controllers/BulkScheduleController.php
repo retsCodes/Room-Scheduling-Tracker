@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\AvailabilityService;
 use App\Services\BulkScheduleParser;
 use App\Services\BulkUploadTemplate;
+use App\Services\NotificationService;
 use App\Services\RecurrenceService;
 
 // Bulk schedule uploads (round 26): an admin or teacher uploads a faculty
@@ -31,7 +32,8 @@ final class BulkScheduleController
         private Room $rooms,
         private RecurrenceService $recurrence,
         private AvailabilityService $availability,
-        private User $users
+        private User $users,
+        private NotificationService $notif
     ) {}
 
     public function index(): void
@@ -179,6 +181,29 @@ final class BulkScheduleController
         $msg = 'Created ' . $created . ' schedule(s) from ' . $filename . '.';
         if ($confirmAll && $created > 0) {
             $msg .= ' All ' . $created . ' schedule(s) are confirmed.';
+            // The group was created already confirmed: tell its organizer
+            // accounts (not the admin who uploaded it).
+            $this->notif->notifyMany(
+                array_values(array_filter(
+                    array_merge([$organizer['organizer_id']], $organizer['organizer_ids'] ?? []),
+                    fn ($id) => (int) $id !== Auth::id()
+                )),
+                'batch_confirmed',
+                $created . ' schedule(s) confirmed',
+                $created . ' schedule(s) from ' . $filename . ' were confirmed by an admin.',
+                'batches/' . $batchId
+            );
+        } elseif ($created > 0) {
+            // New schedules waiting for an admin: one summary per admin,
+            // not one notification per schedule.
+            $this->notif->notifyAdmins(
+                'batch_created',
+                $created . ' new schedule(s) awaiting confirmation',
+                $created . ' schedule(s) from ' . $filename . ' were uploaded by ' . (Auth::user()['username'] ?? '') . ' and are waiting for an admin to confirm them.',
+                'batches/' . $batchId,
+                null,
+                [Auth::id()]
+            );
         }
         if ($remapped > 0) {
             $msg .= ' ' . $remapped . ' skipped row(s) were created in the rooms you picked.';
@@ -276,6 +301,28 @@ final class BulkScheduleController
             redirect('batches/' . $id);
         }
         $msg = 'Created ' . $created . ' schedule(s) from the skipped rows.';
+        if ($created > 0) {
+            // One summary for the admins (these still need confirming) and
+            // one for the batch's organizer, instead of one per schedule.
+            $this->notif->notifyAdmins(
+                'batch_schedules_added',
+                $created . ' schedule(s) added to a group',
+                $created . ' schedule(s) from the skipped rows were added to the group "' . $batch['source_filename'] . '" and are awaiting confirmation.',
+                'batches/' . $id,
+                null,
+                [Auth::id()]
+            );
+            $this->notif->notifyMany(
+                array_values(array_filter(
+                    array_merge([$organizer['organizer_id']], $organizer['organizer_ids'] ?? []),
+                    fn ($uid) => (int) $uid !== Auth::id()
+                )),
+                'batch_schedules_added',
+                $created . ' schedule(s) added to your group',
+                $created . ' schedule(s) from the skipped rows were added to the group "' . $batch['source_filename'] . '".',
+                'batches/' . $id
+            );
+        }
         if (!empty($remaining)) {
             $names = array_values(array_unique(array_map(fn ($s) => (string) ($s['room_name'] ?? ''), array_filter($remaining, fn ($s) => ($s['kind'] ?? '') === 'missing_room'))));
             $msg .= ' ' . count($remaining) . ' row(s) still skipped'
@@ -376,7 +423,29 @@ final class BulkScheduleController
             flash('error', 'Upload group not found.');
             redirect('batches');
         }
+        // How many unconfirmed schedules each organizer has in the group,
+        // so each person is told about their own schedules only.
+        $perOrganizer = [];
+        foreach ($this->schedules->all(['batch_id' => $id]) as $s) {
+            if (!empty($s['admin_confirmed'])) {
+                continue;
+            }
+            foreach ($this->notif->organizerIds($s) as $uid) {
+                $perOrganizer[$uid] = ($perOrganizer[$uid] ?? 0) + 1;
+            }
+        }
         $n = $this->schedules->confirmBatch($id);
+        foreach ($perOrganizer as $uid => $count) {
+            if ($uid === Auth::id()) {
+                continue;
+            }
+            $this->notif->notify(
+                $uid, 'batch_confirmed',
+                $count . ' schedule(s) confirmed',
+                $count . ' schedule(s) in the group "' . $batch['source_filename'] . '" were confirmed by an admin.',
+                'batches/' . $id
+            );
+        }
         flash('success', $n > 0
             ? 'Confirmed ' . $n . ' schedule(s) in this group.'
             : 'Every schedule in this group is already confirmed.');

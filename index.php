@@ -40,6 +40,7 @@ use App\Core\Auth;
 use App\Controllers\BulkScheduleController;
 use App\Controllers\DashboardController;
 use App\Controllers\MapController;
+use App\Controllers\NotificationController;
 use App\Controllers\OccurrenceController;
 use App\Controllers\ProfileController;
 use App\Controllers\RoomController;
@@ -54,6 +55,7 @@ use App\Models\ScheduleException;
 use App\Models\ScheduleOccurrence;
 use App\Models\User;
 use App\Services\AvailabilityService;
+use App\Services\NotificationService;
 use App\Services\RecurrenceService;
 
 $config = require __DIR__ . '/config/config.php';
@@ -74,6 +76,13 @@ session_start();
 function view(string $name, array $data = []): void
 {
     extract($data);
+    // Bell badge for the headers: how many unread notifications the
+    // signed-in user has (0 when the table does not exist yet).
+    global $notif;
+    $unreadNotifications = 0;
+    if (Auth::check() && isset($notif)) {
+        $unreadNotifications = $notif->unreadCount(Auth::id());
+    }
     $viewFile = __DIR__ . '/views/' . $name . '.php';
     if (!is_file($viewFile)) {
         http_response_code(500);
@@ -103,15 +112,17 @@ $occurrences = new ScheduleOccurrence($db);
 $exceptions  = new ScheduleException($db);
 $recurrence  = new RecurrenceService($occurrences, $exceptions);
 $availability = new AvailabilityService($occurrences, $rooms);
+$notif       = new NotificationService($db);
 
 $auth        = new AuthController($users);
 $adminCtl    = new AdminController($users, $rooms, $maps, $schedules, $occurrences, $availability);
 $dashboard   = new DashboardController($db, $occurrences, $schedules, $rooms, $maps, $availability);
 $mapCtl      = new MapController($maps, $rooms, $occurrences);
 $roomCtl     = new RoomController($rooms, $maps, $occurrences);
-$scheduleCtl = new ScheduleController($db, $schedules, $occurrences, $exceptions, $rooms, $recurrence, $availability, $users, $batches);
-$bulkCtl     = new BulkScheduleController($db, $batches, $schedules, $rooms, $recurrence, $availability, $users);
-$occCtl      = new OccurrenceController($occurrences);
+$scheduleCtl = new ScheduleController($db, $schedules, $occurrences, $exceptions, $rooms, $recurrence, $availability, $users, $batches, $notif);
+$bulkCtl     = new BulkScheduleController($db, $batches, $schedules, $rooms, $recurrence, $availability, $users, $notif);
+$occCtl      = new OccurrenceController($occurrences, $schedules, $notif);
+$notifCtl    = new NotificationController($notif);
 $availCtl    = new AvailabilityController($availability, $rooms, $maps);
 $userCtl     = new UserController($users, $schedules);
 $profileCtl  = new ProfileController($users, $schedules);
@@ -273,6 +284,12 @@ try {
         $occCtl->index();
     } elseif (($p = $match($segments, 'occurrences/{id}/status')) && $isPost) {
         $occCtl->setStatus((int) $p['id']);
+    } elseif ($path === 'notifications' && !$isPost) {
+        $notifCtl->index();
+    } elseif ($path === 'notifications/read-all' && $isPost) {
+        $notifCtl->readAll();
+    } elseif (($p = $match($segments, 'notifications/{id}/read')) && $isPost) {
+        $notifCtl->read((int) $p['id']);
     } elseif ($path === 'availability' && !$isPost) {
         $availCtl->index();
     } elseif ($path === 'users' && !$isPost) {

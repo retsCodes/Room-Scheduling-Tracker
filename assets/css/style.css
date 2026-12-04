@@ -76,6 +76,15 @@ code { background: var(--blue-50); padding: .1em .35em; border-radius: 6px; font
   transition: background .2s ease, border-color .2s ease;
 }
 .hamburger:hover { background: var(--blue-50); border-color: var(--blue-100); }
+.notif-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 40px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 1.15rem; line-height: 1; text-decoration: none; }
+.notif-bell:hover { background: var(--blue-50); border-color: var(--blue-100); text-decoration: none; }
+.notif-badge { position: absolute; top: -6px; right: -6px; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem; border-radius: 999px; background: #dc2626; color: #fff; font-size: .68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.notif { text-align: left; width: 100%; }
+.notif-unread { border-color: #93c5fd; background: #eff6ff; }
+.notif-open { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.notif-title { display: block; font-weight: 700; }
+.notif-body { display: block; color: var(--muted); font-size: .92rem; margin-top: .2rem; white-space: pre-line; }
+.notif-time { display: block; font-size: .82rem; margin-top: .3rem; }
 .web-header .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); font-weight: 800; font-size: 1.02rem; letter-spacing: .01em; white-space: nowrap; }
 .web-header .brand:hover { text-decoration: none; }
 .web-header .brand-mark { border-radius: 12px; }

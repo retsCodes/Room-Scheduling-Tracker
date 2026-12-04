@@ -209,3 +209,24 @@ CREATE TABLE IF NOT EXISTS tblScheduleOccurrences (
   KEY idx_occurrences_date (occurrence_date),
   CONSTRAINT chk_occurrences_time CHECK (end_time > start_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- tblNotifications — in-app notifications (round 39)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tblNotifications (
+  notification_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id         INT UNSIGNED NOT NULL,
+  type            VARCHAR(50) NOT NULL,
+  title           VARCHAR(255) NOT NULL,
+  body            TEXT NULL,
+  link            VARCHAR(255) NULL,
+  schedule_id     INT UNSIGNED NULL,
+  is_read         TINYINT(1) NOT NULL DEFAULT 0,
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (notification_id),
+  KEY idx_notifications_user (user_id, is_read, created_at),
+  CONSTRAINT fk_notifications_user FOREIGN KEY (user_id)
+    REFERENCES tblUsers (user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_notifications_schedule FOREIGN KEY (schedule_id)
+    REFERENCES tblSchedules (schedule_id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
