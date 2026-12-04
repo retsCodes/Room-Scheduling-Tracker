@@ -43,7 +43,8 @@ final class ScheduleOccurrence
             $sql .= ' AND o.room_id = ?';
             $params[] = $roomId;
         }
-        return $this->db->all($sql . ' ORDER BY o.occurrence_date, o.start_time, r.room_name', $params);
+        $rows = $this->db->all($sql . ' ORDER BY o.occurrence_date, o.start_time, r.room_name', $params);
+        return Schedule::attachDisplayOrganizers($this->db, $rows);
     }
 
     

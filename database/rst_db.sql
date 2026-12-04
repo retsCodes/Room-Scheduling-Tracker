@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS tblRooms (
 CREATE TABLE IF NOT EXISTS tblSchedules (
   schedule_id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   organizer_id         INT UNSIGNED NOT NULL,
+  organizer_text       VARCHAR(255) NULL,
   room_id              INT UNSIGNED NOT NULL,
   schedule_title       VARCHAR(150) NOT NULL,
   schedule_description TEXT NULL,
@@ -101,6 +102,24 @@ CREATE TABLE IF NOT EXISTS tblSchedules (
   KEY idx_schedules_organizer (organizer_id),
   KEY idx_schedules_section (section),
   CONSTRAINT chk_schedules_time CHECK (end_time > start_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- tblScheduleOrganizers — extra organizer accounts per schedule (round 25).
+-- An account listed here counts as an organizer: it can edit the schedule
+-- like its creator can. The display name is organizer_text when set, else
+-- these accounts' usernames, else the creator's username.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tblScheduleOrganizers (
+  schedule_organizer_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  schedule_id           INT UNSIGNED NOT NULL,
+  user_id               INT UNSIGNED NOT NULL,
+  PRIMARY KEY (schedule_organizer_id),
+  UNIQUE KEY uq_schedule_organizer (schedule_id, user_id),
+  CONSTRAINT fk_so_schedule FOREIGN KEY (schedule_id)
+    REFERENCES tblSchedules (schedule_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_so_user FOREIGN KEY (user_id)
+    REFERENCES tblUsers (user_id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------------

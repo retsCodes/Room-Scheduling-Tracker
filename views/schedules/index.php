@@ -45,7 +45,7 @@
       <td data-label="Recurrence"><?= e(recurrence_label($s['recurrence_type'])) ?><?php if ($s['recurrence_type'] === 'weekly' && !empty($s['days'])): ?> (<?= implode(', ', array_map('day_name', $s['days'])) ?>)<?php endif; ?></td>
       <td data-label="Dates" class="nowrap"><?= e($s['start_date']) ?><?= $s['end_date'] ? ' → ' . e($s['end_date']) : '' ?></td>
       <td data-label="Time" class="nowrap"><?= time_12h($s['start_time']) ?>–<?= time_12h($s['end_time']) ?></td>
-      <td data-label="Organizer"><?= e($s['organizer_name']) ?></td>
+      <td data-label="Organizer"><?= e($s['display_organizer'] ?? $s['organizer_name']) ?></td>
       <td data-label="Status"><?= !empty($s['is_finished']) ? '<span class="badge badge-grey">Finished</span>' : status_badge($s['schedule_status']) ?></td>
       <td data-label="Confirmed"><?= confirm_badge($s['admin_confirmed'] ?? 0) ?></td>
     </tr>

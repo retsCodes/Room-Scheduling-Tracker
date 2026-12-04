@@ -17,7 +17,7 @@
       <td data-label="Time" class="nowrap"><?= time_12h($occ['start_time']) ?>–<?= time_12h($occ['end_time']) ?></td>
       <td data-label="Schedule"><a href="<?= url('schedules/' . (int) $occ['schedule_id']) ?>"><?= e($occ['schedule_title']) ?></a></td>
       <td data-label="Room" class="nowrap"><?= e($occ['room_name']) ?></td>
-      <td data-label="Organizer"><?= e($occ['organizer_name']) ?></td>
+      <td data-label="Organizer"><?= e($occ['display_organizer'] ?? $occ['organizer_name']) ?></td>
       <td data-label="Status"><?= status_badge($occ['occurrence_status']) ?></td>
     </tr>
     <?php endforeach; ?>

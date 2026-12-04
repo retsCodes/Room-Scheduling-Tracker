@@ -9,6 +9,7 @@ use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\ScheduleException;
 use App\Models\ScheduleOccurrence;
+use App\Models\User;
 use App\Services\AvailabilityService;
 use App\Services\RecurrenceService;
 
@@ -21,8 +22,29 @@ final class ScheduleController
         private ScheduleException $exceptions,
         private Room $rooms,
         private RecurrenceService $recurrence,
-        private AvailabilityService $availability
+        private AvailabilityService $availability,
+        private User $users
     ) {}
+
+    // Who can manage a schedule: admins, its creator, and any account
+    // listed as an organizer of it.
+    private function canManage(array $schedule): bool
+    {
+        if (Auth::isAdmin()) {
+            return true;
+        }
+        if ((int) $schedule['organizer_id'] === Auth::id()) {
+            return true;
+        }
+        return in_array(Auth::id(), $this->schedules->organizerUserIds((int) $schedule['schedule_id']), true);
+    }
+
+    // Keep only organizer ids that belong to accounts allowed to book.
+    private function filterOrganizerIds(array $ids): array
+    {
+        $allowed = array_column($this->users->bookable(), 'user_id');
+        return array_values(array_unique(array_intersect(array_map('intval', $ids), $allowed)));
+    }
 
     public function index(): void
     {
@@ -80,6 +102,7 @@ final class ScheduleController
             'occurrences' => $this->occurrences->forSchedule($id),
             'exceptions' => $this->exceptions->forSchedule($id),
             'rooms' => $this->rooms->all(),
+            'canManage' => $this->canManage($schedule),
         ]);
     }
 
@@ -95,6 +118,9 @@ final class ScheduleController
         view('schedules/form', [
             'title' => 'New schedule', 'schedule' => null, 'rooms' => $this->rooms->all(null, true),
             'prefill' => $prefill,
+            'organizerUsers' => $this->users->bookable(),
+            'organizerIds' => [],
+            'showOrganizerFields' => $this->schedules->hasOrganizersTable() && $this->schedules->hasOrganizerTextColumn(),
         ]);
     }
 
@@ -110,6 +136,12 @@ final class ScheduleController
         if ($error) {
             flash('error', $error);
             redirect('schedules/create');
+        }
+        if (Auth::isAdmin()) {
+            $data['organizer_ids'] = $this->filterOrganizerIds($data['organizer_ids'] ?? []);
+        } else {
+            $data['organizer_text'] = null;
+            $data['organizer_ids'] = [];
         }
         $dates = $this->recurrence->datesFor(
             $data + ['schedule_id' => 0],
@@ -144,11 +176,16 @@ final class ScheduleController
             flash('error', 'Schedule not found.');
             redirect('schedules');
         }
-        if (!Auth::isAdmin() && (int) $schedule['organizer_id'] !== Auth::id()) {
+        if (!$this->canManage($schedule)) {
             flash('error', 'You can only edit your own schedules.');
             redirect('schedules/' . $id);
         }
-        view('schedules/form', ['title' => 'Edit schedule', 'schedule' => $schedule, 'rooms' => $this->rooms->all(null, true)]);
+        view('schedules/form', [
+            'title' => 'Edit schedule', 'schedule' => $schedule, 'rooms' => $this->rooms->all(null, true),
+            'organizerUsers' => $this->users->bookable(),
+            'organizerIds' => $this->schedules->organizerUserIds($id),
+            'showOrganizerFields' => $this->schedules->hasOrganizersTable() && $this->schedules->hasOrganizerTextColumn(),
+        ]);
     }
 
     public function update(int $id): void
@@ -163,8 +200,17 @@ final class ScheduleController
             flash('error', 'Schedule not found.');
             redirect('schedules');
         }
+        if (!$this->canManage($existing)) {
+            flash('error', 'You can only edit your own schedules.');
+            redirect('schedules/' . $id);
+        }
         $data = $this->formData();
         $data['organizer_id'] = (int) $existing['organizer_id'];
+        if (Auth::isAdmin()) {
+            $data['organizer_ids'] = $this->filterOrganizerIds($data['organizer_ids'] ?? []);
+        } else {
+            unset($data['organizer_text'], $data['organizer_ids']);
+        }
         $error = $this->validate($data);
         if ($error) {
             flash('error', $error);
@@ -346,6 +392,8 @@ final class ScheduleController
             'end_time' => (string) ($_POST['end_time'] ?? ''),
             'schedule_status' => in_array($_POST['schedule_status'] ?? '', Schedule::STATUSES, true)
                 ? $_POST['schedule_status'] : 'active',
+            'organizer_text' => trim((string) ($_POST['organizer_text'] ?? '')) ?: null,
+            'organizer_ids' => array_map('intval', (array) ($_POST['organizer_ids'] ?? [])),
             'days' => array_map('intval', (array) ($_POST['days'] ?? [])),
         ];
     }

@@ -33,7 +33,7 @@
           <?php foreach ($entry['bookings'] as $b): ?>
           <p style="margin:.3rem 0">
             <a href="<?= url('schedules/' . (int) $b['schedule_id']) ?>"><?= e($b['schedule_title']) ?></a>
-            <?= time_12h($b['start_time']) ?>–<?= time_12h($b['end_time']) ?> · <?= e($b['organizer_name']) ?>
+            <?= time_12h($b['start_time']) ?>–<?= time_12h($b['end_time']) ?> · <?= e($b['display_organizer'] ?? $b['organizer_name']) ?>
             <?= confirm_badge($b['admin_confirmed'] ?? 0) ?>
           </p>
           <?php endforeach; ?>

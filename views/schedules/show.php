@@ -2,7 +2,9 @@
   <h1><?= e($schedule['schedule_title']) ?><?php if (!empty($schedule['section'])): ?> <span class="badge badge-blue"><?= e($schedule['section']) ?></span><?php endif; ?></h1>
   <?php if (\App\Core\Auth::canBook()): ?>
   <div>
+    <?php if (!empty($canManage)): ?>
     <a class="btn" href="<?= url('schedules/' . (int) $schedule['schedule_id'] . '/edit') ?>">Edit</a>
+    <?php endif; ?>
     <?php if ($schedule['schedule_status'] === 'active'): ?>
     <form method="post" action="<?= url('schedules/' . (int) $schedule['schedule_id'] . '/cancel') ?>" class="inline-form" data-confirm="Cancel this schedule and its future occurrences?"><?= csrf_field() ?><button class="btn btn-danger" type="submit">Cancel schedule</button></form>
     <?php endif; ?>
@@ -11,7 +13,10 @@
 </div>
 <div class="card">
   <p><strong>Room:</strong> <a href="<?= url('rooms/' . (int) $schedule['room_id']) ?>"><?= e($schedule['room_name']) ?></a> (<?= e($schedule['map_name']) ?>)</p>
-  <p><strong>Organizer:</strong> <?= e($schedule['organizer_name']) ?></p>
+  <p><strong>Organizer:</strong> <?= e($schedule['display_organizer'] ?? $schedule['organizer_name']) ?></p>
+  <?php if (!empty($schedule['organizer_text']) && !empty($schedule['organizer_accounts'])): ?>
+  <p><strong>Organizer accounts:</strong> <?= e(implode(', ', array_column($schedule['organizer_accounts'], 'username'))) ?></p>
+  <?php endif; ?>
   <p><strong>Recurrence:</strong> <?= e(recurrence_label($schedule['recurrence_type'])) ?><?php if (!empty($schedule['days'])): ?> - <?= implode(', ', array_map(fn($d) => date('l', strtotime('2026-11-0' . ($d + 1))), $schedule['days'])) ?><?php endif; ?></p>
   <p><strong>Dates:</strong> <?= e($schedule['start_date']) ?><?= $schedule['end_date'] ? ' → ' . e($schedule['end_date']) : '' ?></p>
   <p><strong>Time:</strong> <?= time_12h($schedule['start_time']) ?>–<?= time_12h($schedule['end_time']) ?></p>

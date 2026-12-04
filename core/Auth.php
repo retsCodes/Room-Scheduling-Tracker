@@ -44,9 +44,13 @@ final class Auth
     }
 
     
+    // Roles that can book rooms and manage schedules. The organizer picker
+    // offers exactly these accounts.
+    public const BOOKABLE_ROLES = ['admin', 'teacher', 'student_officer', 'student_mayor'];
+
     public static function canBook(): bool
     {
-        return in_array(self::role(), ['admin', 'teacher', 'student_officer', 'student_mayor'], true);
+        return in_array(self::role(), self::BOOKABLE_ROLES, true);
     }
 
     

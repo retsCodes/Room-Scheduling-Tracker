@@ -31,7 +31,7 @@
         <tr>
           <td data-label="Schedule"><a href="<?= url('schedules/' . (int) $s['schedule_id']) ?>"><?= e($s['schedule_title']) ?></a></td>
           <td data-label="Room"><?= e($s['room_name']) ?></td>
-          <td data-label="Organizer"><?= e($s['organizer_name']) ?></td>
+          <td data-label="Organizer"><?= e($s['display_organizer'] ?? $s['organizer_name']) ?></td>
           <td data-label="Date"><?= e(date('D, M j', strtotime($s['start_date']))) ?></td>
           <td data-label="Time"><?= time_12h($s['start_time']) ?>–<?= time_12h($s['end_time']) ?></td>
           <td>

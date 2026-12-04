@@ -71,7 +71,7 @@ $barClass = function ($o) {
       </div>
       <div>
         <span class="rd-label">INSTRUCTOR</span>
-        <strong><?= $currentOcc ? e($currentOcc['organizer_name'] ?? '') : ($nextOcc ? e($nextOcc['organizer_name'] ?? '') : '-') ?></strong>
+        <strong><?= $currentOcc ? e($currentOcc['display_organizer'] ?? $currentOcc['organizer_name'] ?? '') : ($nextOcc ? e($nextOcc['display_organizer'] ?? $nextOcc['organizer_name'] ?? '') : '-') ?></strong>
       </div>
     </div>
     <h3 class="rd-section"><?= $isToday ? "TODAY'S SCHEDULES" : 'SCHEDULES · ' . e(date('M j', strtotime($date))) ?></h3>
@@ -81,7 +81,7 @@ $barClass = function ($o) {
       <?php foreach ($day_occ as $occ): ?>
       <div class="rd-schedule-row">
         <span><?= time_12h($occ['start_time']) ?> - <?= time_12h($occ['end_time']) ?></span>
-        <span><strong><?= e($occ['schedule_title']) ?></strong><br><span class="muted"><?= e($occ['organizer_name'] ?? '') ?></span></span>
+        <span><strong><?= e($occ['schedule_title']) ?></strong><br><span class="muted"><?= e($occ['display_organizer'] ?? $occ['organizer_name'] ?? '') ?></span></span>
         <span class="rd-bar <?= $barClass($occ) ?>"></span>
       </div>
       <?php endforeach; ?>

@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS tblRooms (
 CREATE TABLE IF NOT EXISTS tblSchedules (
   schedule_id          INTEGER PRIMARY KEY AUTOINCREMENT,
   organizer_id         INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE RESTRICT ON UPDATE CASCADE,
+  organizer_text       VARCHAR(255),
   room_id              INTEGER NOT NULL REFERENCES tblRooms(room_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   schedule_title       VARCHAR(150) NOT NULL,
   schedule_description TEXT,
@@ -65,6 +66,13 @@ CREATE TABLE IF NOT EXISTS tblSchedules (
   created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CHECK (end_time > start_time)
+);
+
+CREATE TABLE IF NOT EXISTS tblScheduleOrganizers (
+  schedule_organizer_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  schedule_id           INTEGER NOT NULL REFERENCES tblSchedules(schedule_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  user_id               INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  UNIQUE (schedule_id, user_id)
 );
 
 CREATE TABLE IF NOT EXISTS tblScheduleDays (

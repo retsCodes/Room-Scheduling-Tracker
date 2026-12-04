@@ -10,6 +10,22 @@
   <label>Section (optional)
     <input type="text" name="section" maxlength="100" value="<?= e($schedule['section'] ?? '') ?>" placeholder="e.g. BSIT-1A">
   </label>
+  <?php if (!empty($showOrganizerFields) && \App\Core\Auth::isAdminMode()): ?>
+  <label>Organizer name (optional)
+    <input type="text" name="organizer_text" maxlength="255" value="<?= e($schedule['organizer_text'] ?? '') ?>" placeholder="e.g. Guest Lecturer">
+    <span class="muted">Shown as the organizer instead of account names.</span>
+  </label>
+  <fieldset>
+    <legend>Organizer accounts (optional)</legend>
+    <p class="muted">These accounts can manage this schedule, like its creator.</p>
+    <?php foreach ($organizerUsers ?? [] as $ou): ?>
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="organizer_ids[]" id="org-<?= (int) $ou['user_id'] ?>" value="<?= (int) $ou['user_id'] ?>" <?= in_array((int) $ou['user_id'], $organizerIds ?? [], true) ? 'checked' : '' ?>>
+      <label class="form-check-label" for="org-<?= (int) $ou['user_id'] ?>"><?= e($ou['username']) ?> (<?= e(role_label($ou['role'])) ?>)</label>
+    </div>
+    <?php endforeach; ?>
+  </fieldset>
+  <?php endif; ?>
   <label>Room
     <select name="room_id" required>
       <?php foreach ($rooms as $r): ?>

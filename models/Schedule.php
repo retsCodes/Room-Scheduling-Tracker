@@ -61,6 +61,160 @@ final class Schedule
         return $section !== '' ? mb_substr($section, 0, 100) : null;
     }
 
+    private static ?bool $hasOrganizerText = null;
+    private static ?bool $hasOrganizersTable = null;
+
+    // Organizer data comes from migration 006. Until it is run, every
+    // organizer feature degrades gracefully: no picker in the form, and
+    // the creator's username is shown as the organizer.
+    private static function organizerTextExists(Database $db): bool
+    {
+        if (self::$hasOrganizerText !== null) {
+            return self::$hasOrganizerText;
+        }
+        try {
+            if ($db->driver() === 'sqlite') {
+                $cols = $db->all('PRAGMA table_info(tblSchedules)');
+                self::$hasOrganizerText = (bool) array_filter(
+                    $cols, fn ($c) => ($c['name'] ?? '') === 'organizer_text'
+                );
+            } else {
+                self::$hasOrganizerText = $db->one(
+                    "SHOW COLUMNS FROM tblSchedules LIKE 'organizer_text'"
+                ) !== null;
+            }
+        } catch (\Throwable) {
+            self::$hasOrganizerText = false;
+        }
+        return self::$hasOrganizerText;
+    }
+
+    private static function organizersTableExists(Database $db): bool
+    {
+        if (self::$hasOrganizersTable !== null) {
+            return self::$hasOrganizersTable;
+        }
+        try {
+            if ($db->driver() === 'sqlite') {
+                self::$hasOrganizersTable = $db->one(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'tblScheduleOrganizers'"
+                ) !== null;
+            } else {
+                self::$hasOrganizersTable = $db->one(
+                    "SHOW TABLES LIKE 'tblScheduleOrganizers'"
+                ) !== null;
+            }
+        } catch (\Throwable) {
+            self::$hasOrganizersTable = false;
+        }
+        return self::$hasOrganizersTable;
+    }
+
+    public function hasOrganizerTextColumn(): bool
+    {
+        return self::organizerTextExists($this->db);
+    }
+
+    public function hasOrganizersTable(): bool
+    {
+        return self::organizersTableExists($this->db);
+    }
+
+    private static function normalizeOrganizerText(mixed $value): ?string
+    {
+        $text = trim((string) ($value ?? ''));
+        return $text !== '' ? mb_substr($text, 0, 255) : null;
+    }
+
+    // Shown organizer name: the text name wins when set, else the organizer
+    // accounts' usernames, else the creator's username.
+    public static function displayOrganizerName(array $row, array $accounts): string
+    {
+        $text = trim((string) ($row['organizer_text'] ?? ''));
+        if ($text !== '') {
+            return mb_substr($text, 0, 255);
+        }
+        if ($accounts) {
+            return implode(', ', array_column($accounts, 'username'));
+        }
+        return (string) ($row['organizer_name'] ?? '');
+    }
+
+    // Adds organizer_accounts + display_organizer to each row (rows carry
+    // schedule_id and organizer_name). Used by Schedule::all()/find() and by
+    // ScheduleOccurrence::forDateRange so room details, history and the
+    // availability list all show the same organizer name.
+    public static function attachDisplayOrganizers(Database $db, array $rows): array
+    {
+        if (!$rows) {
+            return $rows;
+        }
+        $ids = array_values(array_unique(array_map(fn ($r) => (int) $r['schedule_id'], $rows)));
+        $texts = [];
+        $accounts = [];
+        try {
+            if (self::organizerTextExists($db)) {
+                $ph = implode(', ', array_fill(0, count($ids), '?'));
+                foreach ($db->all(
+                    "SELECT schedule_id, organizer_text FROM tblSchedules WHERE schedule_id IN ($ph)", $ids
+                ) as $t) {
+                    $texts[(int) $t['schedule_id']] = $t['organizer_text'];
+                }
+            }
+            if (self::organizersTableExists($db)) {
+                $ph = implode(', ', array_fill(0, count($ids), '?'));
+                foreach ($db->all(
+                    'SELECT so.schedule_id, u.user_id, u.username, u.role
+                     FROM tblScheduleOrganizers so JOIN tblUsers u ON u.user_id = so.user_id
+                     WHERE so.schedule_id IN (' . $ph . ') ORDER BY u.username',
+                    $ids
+                ) as $a) {
+                    $accounts[(int) $a['schedule_id']][] = $a;
+                }
+            }
+        } catch (\Throwable) {
+            // Fall through: display names fall back to the creator.
+        }
+        foreach ($rows as &$row) {
+            $sid = (int) $row['schedule_id'];
+            $row['organizer_accounts'] = $accounts[$sid] ?? [];
+            $row['organizer_text'] = $texts[$sid] ?? ($row['organizer_text'] ?? null);
+            $row['display_organizer'] = self::displayOrganizerName($row, $row['organizer_accounts']);
+        }
+        return $rows;
+    }
+
+    public function organizerUserIds(int $scheduleId): array
+    {
+        if (!$this->hasOrganizersTable()) {
+            return [];
+        }
+        try {
+            return array_map(fn ($r) => (int) $r['user_id'], $this->db->all(
+                'SELECT user_id FROM tblScheduleOrganizers WHERE schedule_id = ? ORDER BY user_id',
+                [$scheduleId]
+            ));
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    public function syncOrganizers(int $scheduleId, array $userIds): void
+    {
+        if (!$this->hasOrganizersTable()) {
+            return;
+        }
+        $this->db->run('DELETE FROM tblScheduleOrganizers WHERE schedule_id = ?', [$scheduleId]);
+        foreach (array_unique(array_map('intval', $userIds)) as $uid) {
+            if ($uid > 0) {
+                $this->db->run(
+                    'INSERT INTO tblScheduleOrganizers (schedule_id, user_id) VALUES (?, ?)',
+                    [$scheduleId, $uid]
+                );
+            }
+        }
+    }
+
     private static function lastDateExpr(): string
     {
         return "COALESCE(s.end_date, CASE WHEN s.recurrence_type = 'one_time' THEN s.start_date END)";
@@ -81,6 +235,7 @@ final class Schedule
         );
         if ($row) {
             $row['days'] = $this->days($id);
+            $row = self::attachDisplayOrganizers($this->db, [$row])[0];
         }
         return $row;
     }
@@ -136,7 +291,7 @@ final class Schedule
         foreach ($rows as &$row) {
             $row['days'] = $this->days((int) $row['schedule_id']);
         }
-        return $rows;
+        return self::attachDisplayOrganizers($this->db, $rows);
     }
 
     
@@ -162,6 +317,10 @@ final class Schedule
             $cols[] = 'section';
             $vals[] = self::normalizeSection($data['section'] ?? null);
         }
+        if ($this->hasOrganizerTextColumn()) {
+            $cols[] = 'organizer_text';
+            $vals[] = self::normalizeOrganizerText($data['organizer_text'] ?? null);
+        }
         $this->db->run(
             'INSERT INTO tblSchedules (' . implode(', ', $cols) . ') VALUES ('
             . implode(', ', array_fill(0, count($cols), '?')) . ')',
@@ -169,6 +328,9 @@ final class Schedule
         );
         $id = (int) $this->db->lastInsertId();
         $this->saveDays($id, $data['days'] ?? []);
+        if (array_key_exists('organizer_ids', $data)) {
+            $this->syncOrganizers($id, $data['organizer_ids']);
+        }
         return $id;
     }
 
@@ -184,12 +346,19 @@ final class Schedule
             $sets[] = 'section = ?';
             $params[] = self::normalizeSection($data['section'] ?? null);
         }
+        if (array_key_exists('organizer_text', $data) && $this->hasOrganizerTextColumn()) {
+            $sets[] = 'organizer_text = ?';
+            $params[] = self::normalizeOrganizerText($data['organizer_text']);
+        }
         $params[] = $id;
         $this->db->run(
             'UPDATE tblSchedules SET ' . implode(', ', $sets) . ' WHERE schedule_id = ?',
             $params
         );
         $this->saveDays($id, $data['days'] ?? []);
+        if (array_key_exists('organizer_ids', $data)) {
+            $this->syncOrganizers($id, $data['organizer_ids']);
+        }
     }
 
     private function saveDays(int $scheduleId, array $days): void

@@ -48,6 +48,19 @@ final class User
         );
     }
 
+    // Accounts that can book rooms and manage schedules, for the organizer
+    // picker: admins, teachers, student officers and student mayors.
+    public function bookable(): array
+    {
+        $roles = \App\Core\Auth::BOOKABLE_ROLES;
+        $placeholders = implode(', ', array_fill(0, count($roles), '?'));
+        return $this->db->all(
+            'SELECT user_id, username, email, profile_img, role, section, org_name, phone_number
+             FROM tblUsers WHERE role IN (' . $placeholders . ') ORDER BY username',
+            $roles
+        );
+    }
+
     public function create(array $data): int
     {
         $this->db->run(
