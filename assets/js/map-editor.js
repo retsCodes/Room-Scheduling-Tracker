@@ -24,6 +24,7 @@
 
   var statusEl = document.getElementById('editor-status');
   var unsavedDot = document.getElementById('unsaved-dot');
+  var unsavedDotHead = document.getElementById('unsaved-dot-head');
   var propsForm = document.getElementById('props-form');
   var decoForm = document.getElementById('deco-form');
   var propsEmpty = document.getElementById('props-empty');
@@ -176,6 +177,7 @@
   function setUnsaved(v) {
     unsaved = v;
     unsavedDot.style.display = v ? 'inline-block' : 'none';
+    if (unsavedDotHead) unsavedDotHead.style.display = v ? 'inline-block' : 'none';
     if (discardBtn) discardBtn.disabled = !v;
   }
   function markUnsaved() {
@@ -467,6 +469,80 @@
       else if (fsWrap.requestFullscreen) { fsWrap.requestFullscreen(); }
     });
   }
+
+  // Floating editor panels: the Tools strip and the Properties panel are
+  // layers over the map. Each can be dragged by its header and minimised
+  // to just the header bar; position + minimised state are remembered.
+  var panelStoreKey = 'rst_editor_panels';
+  function loadPanelState() {
+    try { return JSON.parse(window.localStorage.getItem(panelStoreKey) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function savePanelState(state) {
+    try { window.localStorage.setItem(panelStoreKey, JSON.stringify(state)); } catch (e) {}
+  }
+  function setupFloatingPanel(panel, minBtn, key) {
+    if (!panel || !fsWrap) return;
+    var state = loadPanelState();
+    var saved = state[key] || {};
+    if (typeof saved.left === 'number' && typeof saved.top === 'number') {
+      panel.style.left = saved.left + 'px';
+      panel.style.top = saved.top + 'px';
+      panel.style.right = 'auto';
+    }
+    var minimized = saved.minimized === true
+      || (saved.minimized === undefined && key === 'props' && window.innerWidth <= 900);
+    panel.classList.toggle('panel-minimized', minimized);
+    if (minBtn) minBtn.textContent = minimized ? '+' : '—';
+    if (minBtn) minBtn.addEventListener('click', function () {
+      var now = panel.classList.toggle('panel-minimized');
+      minBtn.textContent = now ? '+' : '—';
+      var st = loadPanelState();
+      st[key] = st[key] || {};
+      st[key].minimized = now;
+      savePanelState(st);
+    });
+    var handle = panel.querySelector('[data-drag-handle]');
+    if (!handle) return;
+    handle.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button, a, input, select, textarea')) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      var wrapRect = fsWrap.getBoundingClientRect();
+      var rect = panel.getBoundingClientRect();
+      panel.style.left = (rect.left - wrapRect.left) + 'px';
+      panel.style.top = (rect.top - wrapRect.top) + 'px';
+      panel.style.right = 'auto';
+      var offX = e.clientX - rect.left;
+      var offY = e.clientY - rect.top;
+      panel.classList.add('panel-dragging');
+      e.preventDefault();
+      function onMove(ev) {
+        var w = fsWrap.getBoundingClientRect();
+        var pw = panel.offsetWidth;
+        var ph = panel.offsetHeight;
+        var left = ev.clientX - w.left - offX;
+        var top = ev.clientY - w.top - offY;
+        left = Math.max(-(pw - 60), Math.min(left, w.width - 60));
+        top = Math.max(0, Math.min(top, Math.max(0, w.height - 60)));
+        panel.style.left = left + 'px';
+        panel.style.top = top + 'px';
+      }
+      function onUp() {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        panel.classList.remove('panel-dragging');
+        var st = loadPanelState();
+        st[key] = st[key] || {};
+        st[key].left = Math.round(parseFloat(panel.style.left) || 0);
+        st[key].top = Math.round(parseFloat(panel.style.top) || 0);
+        savePanelState(st);
+      }
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+    });
+  }
+  setupFloatingPanel(document.getElementById('editor-tools'), document.getElementById('tools-min'), 'tools');
+  setupFloatingPanel(document.getElementById('props-panel'), document.getElementById('props-min'), 'props');
 
   function addRoomAt(p) {
     var r = { room_id: tempId--, room_name: 'New Room', shape_type: 'rectangle',

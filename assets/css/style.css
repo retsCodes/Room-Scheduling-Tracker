@@ -400,26 +400,56 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .cal-event.cal-cancelled { background: var(--red-bg); color: var(--red-dark); text-decoration: line-through; }
 
 .editor-wrap { position: relative; }
+.panel-head {
+  display: flex; align-items: center; gap: .45rem; padding: .55rem .6rem;
+  background: #f1f5f9; border-bottom: 1px solid var(--border);
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.panel-head:active { cursor: grabbing; }
+.panel-grip { color: var(--muted); font-size: .95rem; }
+.panel-title { font-weight: 700; font-size: .92rem; }
+.panel-min {
+  margin-left: auto; width: 26px; height: 26px; flex: 0 0 auto;
+  border-radius: 8px; border: 1px solid var(--border); background: #fff;
+  font-size: .95rem; font-weight: 700; line-height: 1; cursor: pointer; color: var(--text);
+}
+.panel-min:hover { border-color: var(--blue-500); color: var(--blue-700); }
+.panel-body { padding: .55rem; }
+.panel-minimized .panel-body { display: none; }
+.panel-minimized .panel-head { border-bottom: 0; }
+.panel-dragging { box-shadow: var(--shadow-lg); }
 .editor-tools {
   position: absolute; left: .7rem; top: .7rem; z-index: 5;
-  display: flex; flex-direction: column; gap: .45rem;
+  width: 176px; max-width: calc(100% - 1.4rem);
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: var(--shadow); overflow: hidden;
 }
+.editor-tools .panel-body { display: flex; flex-direction: column; gap: .3rem; }
 .tool-btn {
-  width: 38px; height: 38px; border-radius: 10px; background: #fff;
-  border: 1px solid var(--border); font-size: 1.05rem; font-weight: 700; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; color: var(--text);
-  box-shadow: var(--shadow); transition: all .18s ease; text-decoration: none;
+  width: 100%; min-height: 38px; border-radius: 9px; background: #fff;
+  border: 1px solid transparent; font-size: .88rem; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; gap: .5rem; color: var(--text);
+  padding: .45rem .6rem; text-decoration: none; text-align: left;
+  transition: background .15s ease, border-color .15s ease;
 }
-.tool-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); text-decoration: none; }
-.tool-btn.active { background: var(--blue-700); color: #fff; border-color: transparent; }
-.tool-btn.tool-back { background: #111827; color: #fff; border-color: #111827; }
-.tool-btn.tool-add { background: var(--blue-100); color: var(--blue-700); border-color: var(--blue-500); }
+.tool-btn:hover { background: var(--blue-50); border-color: var(--blue-100); text-decoration: none; }
+.tool-btn .tool-icon { width: 22px; flex: 0 0 auto; text-align: center; font-size: 1.05rem; font-weight: 700; }
+.tool-btn .tool-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-btn.active { background: var(--blue-700); color: #fff; }
+.tool-btn.tool-back { background: #111827; color: #fff; }
+.tool-btn.tool-back:hover { background: #1f2937; border-color: transparent; }
+.tool-btn.tool-add { background: var(--blue-100); color: var(--blue-700); }
+.tool-btn.tool-add:hover { border-color: var(--blue-500); }
+.editor-panel {
+  position: absolute; top: .7rem; right: .7rem; z-index: 6;
+  width: 320px; max-width: calc(100% - 1.4rem); padding: 0; overflow: hidden;
+}
+.editor-panel .panel-body { padding: .9rem 1rem 1rem; }
 .editor-legend {
   display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap;
   padding: .8rem 0 .1rem; font-size: .9rem; color: var(--muted);
 }
 .editor-legend span { display: flex; align-items: center; gap: .45rem; }
-.editor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.1rem; align-items: start; }
 .editor-room { cursor: grab; }
 .editor-room:active { cursor: grabbing; }
 .editor-room.selected { stroke: var(--blue-700) !important; stroke-width: 3.5 !important; }
@@ -578,7 +608,7 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
     position: fixed; left: 0; right: 0; top: var(--header-h); bottom: 0; z-index: 20;
     background: rgba(15, 23, 42, .45);
   }
-  .map-layout, .editor-layout, .grid-2, .rd-grid { grid-template-columns: 1fr; }
+  .map-layout, .grid-2, .rd-grid { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .map-stats { grid-template-columns: repeat(2, 1fr); }
   .room-card-grid { grid-template-columns: 1fr; }
