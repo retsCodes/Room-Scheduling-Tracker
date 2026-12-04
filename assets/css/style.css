@@ -100,6 +100,7 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
   display: flex; align-items: center; gap: .6rem;
   padding: 1.1rem 1.2rem .9rem;
   color: #fff; font-weight: 800; font-size: 1.02rem; letter-spacing: .01em;
+  flex-shrink: 0;
 }
 .sidebar .brand:hover { text-decoration: none; }
 .brand-mark {
@@ -129,8 +130,10 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .sidebar-switch-btn { width: 100%; text-align: center; margin-bottom: .6rem; }
 .sidebar.admin { background: linear-gradient(180deg, #0f172a 0%, #1e293b 85%); }
 .sidebar.admin nav a.active { box-shadow: inset 3px 0 0 var(--amber); }
-/* Admin sidebar is compact so everything fits without scrolling. */
-.sidebar.admin nav { overflow-y: hidden; }
+/* Admin sidebar is compact so everything fits without scrolling at
+   normal heights; the nav still scrolls when the viewport is short
+   (browser zoom), instead of clipping links and squeezing the foot. */
+.sidebar.admin nav { overflow-y: auto; }
 .sidebar.admin .brand { padding: .9rem 1.2rem .7rem; }
 .sidebar.admin nav a { padding: .5rem .8rem; }
 .sidebar.admin .nav-section { margin: .6rem .8rem .25rem; }
@@ -138,7 +141,7 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .sidebar.admin .sidebar-foot .user-chip { margin-bottom: .45rem; }
 .sidebar.admin .sidebar-switch-btn { margin-bottom: .45rem; }
 .admin-badge { display: inline-block; background: var(--amber); color: #0f172a; font-size: .68rem; font-weight: 800; padding: .15rem .5rem; border-radius: 999px; letter-spacing: .08em; vertical-align: middle; }
-.sidebar-foot { padding: .9rem .8rem; border-top: 1px solid rgba(255, 255, 255, .18); }
+.sidebar-foot { padding: .9rem .8rem; border-top: 1px solid rgba(255, 255, 255, .18); flex-shrink: 0; }
 .sidebar-foot .user-chip { display: block; color: #fff; font-size: .9rem; margin-bottom: .6rem; }
 .sidebar-foot .user-chip small { display: block; color: rgba(255, 255, 255, .75); font-size: .78rem; text-transform: capitalize; }
 .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -399,7 +402,14 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .cal-event:hover { background: var(--blue-500); color: #fff; text-decoration: none; }
 .cal-event.cal-cancelled { background: var(--red-bg); color: var(--red-dark); text-decoration: line-through; }
 
-.editor-wrap { position: relative; }
+.editor-wrap {
+  position: relative;
+  /* The zoomed map scrolls inside its own column instead of painting
+     over the Properties panel. The cap keeps the card on screen so the
+     scrollbars stay reachable. */
+  overflow: auto;
+  max-height: calc(100vh - 210px);
+}
 /* Editor layout: Tools on the left of the map, Properties on the right.
    The panels sit outside the map (in normal flow), so zooming the map
    can never push them over the rooms or leave them stranded mid-map. */
@@ -408,6 +418,15 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
   grid-template-columns: 200px minmax(0, 1fr) 320px;
   gap: 1rem;
   align-items: start;
+}
+/* Collapsed Properties: the panel hides and the map takes its column.
+   Toggled from the page head or the panel header; selecting a room
+   re-opens it. */
+.editor-layout.props-collapsed {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+.editor-layout.props-collapsed .editor-panel {
+  display: none;
 }
 .editor-layout:fullscreen {
   background: #f1f5f9;
@@ -418,7 +437,17 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .editor-layout .editor-panel {
   position: sticky;
   top: 76px;
+  /* Tall panels scroll inside themselves instead of running off the
+     bottom of a short (or browser-zoomed) viewport. */
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
 }
+.panel-hide {
+  margin-left: auto; width: 26px; height: 26px; flex: 0 0 auto;
+  border-radius: 8px; border: 1px solid var(--border); background: #fff;
+  font-size: 1.05rem; font-weight: 700; line-height: 1; cursor: pointer; color: var(--text);
+}
+.panel-hide:hover { border-color: var(--blue-500); color: var(--blue-700); }
 .panel-head {
   display: flex; align-items: center; gap: .45rem; padding: .55rem .6rem;
   background: #f1f5f9; border-bottom: 1px solid var(--border);
@@ -446,6 +475,9 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .tool-btn.tool-back:hover { background: #1f2937; border-color: transparent; }
 .tool-btn.tool-add { background: var(--blue-100); color: var(--blue-700); }
 .tool-btn.tool-add:hover { border-color: var(--blue-500); }
+.zoom-controls { display: flex; gap: .3rem; align-items: center; margin-top: .2rem; }
+.zoom-readout { flex: 1; text-align: center; font-weight: 700; font-size: .88rem; white-space: nowrap; }
+.tool-btn.tool-mini { width: auto; flex: 1; justify-content: center; min-height: 32px; padding: .35rem .4rem; text-align: center; }
 .editor-panel {
   width: auto; max-width: none; padding: 0; overflow: hidden;
 }

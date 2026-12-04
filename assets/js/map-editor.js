@@ -25,6 +25,7 @@
   var statusEl = document.getElementById('editor-status');
   var unsavedDot = document.getElementById('unsaved-dot');
   var unsavedDotHead = document.getElementById('unsaved-dot-head');
+  var unsavedDotToggle = document.getElementById('unsaved-dot-toggle');
   var propsForm = document.getElementById('props-form');
   var decoForm = document.getElementById('deco-form');
   var propsEmpty = document.getElementById('props-empty');
@@ -178,6 +179,7 @@
     unsaved = v;
     unsavedDot.style.display = v ? 'inline-block' : 'none';
     if (unsavedDotHead) unsavedDotHead.style.display = v ? 'inline-block' : 'none';
+    if (unsavedDotToggle) unsavedDotToggle.style.display = v ? 'inline-block' : 'none';
     if (discardBtn) discardBtn.disabled = !v;
   }
   function markUnsaved() {
@@ -220,6 +222,7 @@
   function select(id) {
     selectedId = id;
     selectedDeco = null;
+    setPropsCollapsed(false);
     svg.querySelectorAll('.editor-room').forEach(function (g) {
       g.classList.toggle('selected', +g.getAttribute('data-room-id') === id);
     });
@@ -268,6 +271,7 @@
   function selectDeco(i) {
     selectedDeco = i;
     selectedId = null;
+    setPropsCollapsed(false);
     svg.querySelectorAll('.editor-room').forEach(function (g) { g.classList.remove('selected'); });
     svg.querySelectorAll('.editor-deco').forEach(function (g) {
       g.classList.toggle('selected', +g.getAttribute('data-deco') === i);
@@ -453,14 +457,58 @@
   if (toolTextBtn) toolTextBtn.addEventListener('click', function () { setTool('text'); });
 
   var zoom = 1;
+  var zoomReadout = document.getElementById('zoom-readout');
+  var mapWrap = document.getElementById('editor-map-wrap');
   function applyZoom() {
     svg.style.width = Math.round(zoom * 100) + '%';
     svg.style.height = 'auto';
+    if (zoomReadout) zoomReadout.textContent = Math.round(zoom * 100) + '%';
+  }
+  function resetZoom() {
+    zoom = 1;
+    applyZoom();
+    if (mapWrap) { mapWrap.scrollLeft = 0; mapWrap.scrollTop = 0; }
+  }
+  // Shrink until the whole map fits inside the visible wrap area
+  // (never below the 50% floor, so it can't become a tiny thumbnail).
+  function fitZoom() {
+    if (!mapWrap) { resetZoom(); return; }
+    var w = mapWrap.clientWidth, h = mapWrap.clientHeight;
+    if (w > 0 && h > 0 && meta.mapWidth > 0 && meta.mapHeight > 0) {
+      zoom = Math.min(1, h / (w * meta.mapHeight / meta.mapWidth));
+      zoom = Math.max(0.5, Math.min(2.5, zoom));
+      applyZoom();
+      mapWrap.scrollLeft = 0;
+      mapWrap.scrollTop = 0;
+    } else {
+      resetZoom();
+    }
   }
   var zoomIn = document.getElementById('zoom-in');
   var zoomOut = document.getElementById('zoom-out');
   if (zoomIn) zoomIn.addEventListener('click', function () { zoom = Math.min(2.5, zoom + 0.25); applyZoom(); });
   if (zoomOut) zoomOut.addEventListener('click', function () { zoom = Math.max(0.5, zoom - 0.25); applyZoom(); });
+  var zoomReset = document.getElementById('zoom-reset');
+  if (zoomReset) zoomReset.addEventListener('click', resetZoom);
+  var zoomFit = document.getElementById('zoom-fit');
+  if (zoomFit) zoomFit.addEventListener('click', fitZoom);
+
+  // Collapsible Properties column: hiding it gives the map the full
+  // width. Selecting a room or decoration re-opens it.
+  var layout = document.getElementById('editor-layout');
+  var propsToggle = document.getElementById('props-toggle');
+  var propsToggleLabel = document.getElementById('props-toggle-label');
+  var propsHide = document.getElementById('props-hide');
+  function setPropsCollapsed(collapsed) {
+    if (!layout) return;
+    layout.classList.toggle('props-collapsed', collapsed);
+    if (propsToggleLabel) propsToggleLabel.textContent = collapsed ? 'Show properties' : 'Hide properties';
+  }
+  function propsCollapsed() {
+    return !!layout && layout.classList.contains('props-collapsed');
+  }
+  if (propsToggle) propsToggle.addEventListener('click', function () { setPropsCollapsed(!propsCollapsed()); });
+  if (propsHide) propsHide.addEventListener('click', function () { setPropsCollapsed(true); });
   var fsBtn = document.getElementById('fullscreen-btn');
   var fsWrap = document.getElementById('editor-layout');
   if (fsBtn && fsWrap) {

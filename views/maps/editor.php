@@ -23,6 +23,7 @@ foreach ($rooms as $r) {
     <a class="btn" href="<?= url('maps/' . (int) $map['map_id'] . '/edit') ?>">Map info</a>
     <a class="btn btn-primary" href="<?= url('rooms/create?map_id=' . (int) $map['map_id']) ?>">+ Add room</a>
     <a class="btn" href="<?= url('maps/' . (int) $map['map_id'] . '/export') ?>">EXPORT</a>
+    <button class="btn" type="button" id="props-toggle" title="Show or hide the Properties panel"><span id="unsaved-dot-toggle" class="unsaved-dot" style="display:none"></span><span id="props-toggle-label">Hide properties</span></button>
     <form method="post" action="<?= url('maps/' . (int) $map['map_id'] . '/import') ?>" enctype="multipart/form-data" class="inline-form">
       <?= csrf_field() ?>
       <label class="btn" for="import-file" style="cursor:pointer">IMPORT</label>
@@ -44,6 +45,11 @@ foreach ($rooms as $r) {
           <button class="tool-btn" type="button" id="tool-text" title="Add a text label - then click the map"><span class="tool-icon">T</span><span class="tool-label">Add text</span></button>
           <button class="tool-btn" type="button" id="zoom-in" title="Zoom in"><span class="tool-icon">＋</span><span class="tool-label">Zoom in</span></button>
           <button class="tool-btn" type="button" id="zoom-out" title="Zoom out"><span class="tool-icon">－</span><span class="tool-label">Zoom out</span></button>
+          <div class="zoom-controls">
+            <span class="zoom-readout" id="zoom-readout" title="Current zoom">100%</span>
+            <button class="tool-btn tool-mini" type="button" id="zoom-reset" title="Back to 100%">Reset</button>
+            <button class="tool-btn tool-mini" type="button" id="zoom-fit" title="Fit the whole map in view">Fit</button>
+          </div>
           <button class="tool-btn" type="button" id="fullscreen-btn" title="Fullscreen"><span class="tool-icon">⛶</span><span class="tool-label">Fullscreen</span></button>
         </div>
       </div>
@@ -72,6 +78,7 @@ foreach ($rooms as $r) {
       <aside class="card props-panel editor-panel" id="props-panel">
         <div class="panel-head">
           <span class="panel-title" id="props-title">Room Properties</span><span id="unsaved-dot-head" class="unsaved-dot" style="display:none"></span>
+          <button class="panel-hide" type="button" id="props-hide" title="Hide the Properties panel">×</button>
         </div>
         <div class="panel-body" id="props-body">
           <p class="muted" id="props-empty"></p>
