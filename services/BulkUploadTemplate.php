@@ -7,7 +7,7 @@ namespace App\Services;
 // already filled in, and the summary table below it. The admin only has to
 // fill in the instructor, the effectivity date, the class cells
 // ("SUBJECT - ROOM") and the summary rows, then upload the file as-is.
-// Built by hand with ZipArchive (no spreadsheet library): inline strings,
+// Built by hand with ZipFile (no spreadsheet library): inline strings,
 // one sheet, minimal styles.
 class BulkUploadTemplate
 {
@@ -29,21 +29,23 @@ class BulkUploadTemplate
 
     public static function build(): string
     {
+        // ZipFile uses ZipArchive when the extension is present and a
+        // pure-PHP writer otherwise (some XAMPP builds have no php_zip).
         $tmp = tempnam(sys_get_temp_dir(), 'rst-template');
         if ($tmp === false) {
             throw new \RuntimeException('Could not create the template file.');
         }
-        $zip = new \ZipArchive();
-        if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
+        $ok = \App\Core\ZipFile::write($tmp, [
+            '[Content_Types].xml' => self::contentTypes(),
+            '_rels/.rels' => self::rootRels(),
+            'xl/workbook.xml' => self::workbook(),
+            'xl/_rels/workbook.xml.rels' => self::workbookRels(),
+            'xl/worksheets/sheet1.xml' => self::sheet(),
+            'xl/styles.xml' => self::styles(),
+        ]);
+        if (!$ok) {
             throw new \RuntimeException('Could not create the template file.');
         }
-        $zip->addFromString('[Content_Types].xml', self::contentTypes());
-        $zip->addFromString('_rels/.rels', self::rootRels());
-        $zip->addFromString('xl/workbook.xml', self::workbook());
-        $zip->addFromString('xl/_rels/workbook.xml.rels', self::workbookRels());
-        $zip->addFromString('xl/worksheets/sheet1.xml', self::sheet());
-        $zip->addFromString('xl/styles.xml', self::styles());
-        $zip->close();
         $bytes = file_get_contents($tmp);
         unlink($tmp);
         if ($bytes === false) {

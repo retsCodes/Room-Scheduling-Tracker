@@ -20,26 +20,21 @@ final class XlsxReader
 
     public static function readAll(string $path): array
     {
-        $zip = new \ZipArchive();
-        if ($zip->open($path) !== true) {
-            throw new \RuntimeException('Could not open the Excel file.');
-        }
-        try {
-            $sheets = self::sheetList($zip);
-            $shared = self::sharedStrings($zip);
-            $styles = self::styleFormats($zip);
-            $out = [];
-            foreach ($sheets as $sheet) {
-                $xml = $zip->getFromName($sheet['target']);
-                if ($xml === false) {
-                    continue;
-                }
-                $out[] = self::readSheet($xml, $shared, $styles, $sheet['name']);
+        // ZipFile uses ZipArchive when the extension is present and a
+        // pure-PHP reader otherwise (some XAMPP builds have no php_zip).
+        $entries = ZipFile::readAll($path);
+        $sheets = self::sheetList($entries);
+        $shared = self::sharedStrings($entries);
+        $styles = self::styleFormats($entries);
+        $out = [];
+        foreach ($sheets as $sheet) {
+            $xml = $entries[$sheet['target']] ?? false;
+            if ($xml === false) {
+                continue;
             }
-            return $out;
-        } finally {
-            $zip->close();
+            $out[] = self::readSheet($xml, $shared, $styles, $sheet['name']);
         }
+        return $out;
     }
 
     private static function xml(string $raw): \SimpleXMLElement
@@ -56,10 +51,10 @@ final class XlsxReader
         return $xml->xpath('//*[local-name()="' . $name . '"]') ?: [];
     }
 
-    private static function sheetList(\ZipArchive $zip): array
+    private static function sheetList(array $entries): array
     {
-        $wb = $zip->getFromName('xl/workbook.xml');
-        $rels = $zip->getFromName('xl/_rels/workbook.xml.rels');
+        $wb = $entries['xl/workbook.xml'] ?? false;
+        $rels = $entries['xl/_rels/workbook.xml.rels'] ?? false;
         if ($wb === false) {
             throw new \RuntimeException('Not a valid Excel file (no workbook).');
         }
@@ -83,9 +78,9 @@ final class XlsxReader
         return $sheets;
     }
 
-    private static function sharedStrings(\ZipArchive $zip): array
+    private static function sharedStrings(array $entries): array
     {
-        $raw = $zip->getFromName('xl/sharedStrings.xml');
+        $raw = $entries['xl/sharedStrings.xml'] ?? false;
         if ($raw === false) {
             return [];
         }
@@ -101,9 +96,9 @@ final class XlsxReader
     }
 
     // style index => numFmtId, from styles.xml.
-    private static function styleFormats(\ZipArchive $zip): array
+    private static function styleFormats(array $entries): array
     {
-        $raw = $zip->getFromName('xl/styles.xml');
+        $raw = $entries['xl/styles.xml'] ?? false;
         if ($raw === false) {
             return [];
         }
