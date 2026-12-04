@@ -36,6 +36,7 @@ spl_autoload_register(function (string $class): void {
 use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\AvailabilityController;
+use App\Controllers\BackupController;
 use App\Core\Auth;
 use App\Controllers\BulkScheduleController;
 use App\Controllers\DashboardController;
@@ -55,6 +56,7 @@ use App\Models\ScheduleException;
 use App\Models\ScheduleOccurrence;
 use App\Models\User;
 use App\Services\AvailabilityService;
+use App\Services\BackupService;
 use App\Services\NotificationService;
 use App\Services\RecurrenceService;
 
@@ -126,6 +128,7 @@ $notifCtl    = new NotificationController($notif);
 $availCtl    = new AvailabilityController($availability, $rooms, $maps);
 $userCtl     = new UserController($users, $schedules);
 $profileCtl  = new ProfileController($users, $schedules);
+$backupCtl   = new BackupController(new BackupService($db));
 
 
 
@@ -176,6 +179,12 @@ try {
         }
     } elseif ($path === 'admin' && !$isPost) {
         $adminCtl->index();
+    } elseif ($path === 'admin/backup' && !$isPost) {
+        $backupCtl->index();
+    } elseif ($path === 'admin/backup/export' && !$isPost) {
+        $backupCtl->export();
+    } elseif ($path === 'admin/backup/import' && $isPost) {
+        $backupCtl->import();
     } elseif ($path === 'login' && !$isPost) {
         $auth->showLogin();
     } elseif ($path === 'login' && $isPost) {

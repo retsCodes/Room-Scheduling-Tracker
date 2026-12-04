@@ -18,7 +18,8 @@ if ($current === '') {
     $base = trim(base_path(), '/');
     if ($base !== '' && str_starts_with($reqPath, $base)) { $reqPath = trim(substr($reqPath, strlen($base)), '/'); }
     $seg = explode('/', $reqPath)[0] ?? '';
-    $current = match ($seg) { 'admin' => 'admin', 'maps' => 'maps', 'rooms' => 'rooms', 'schedules' => 'schedules', 'calendar' => 'calendar', 'availability' => 'availability', 'occurrences' => 'occurrences', 'users' => 'users', 'profile' => 'profile', default => $seg };
+    $seg2 = explode('/', $reqPath)[1] ?? '';
+    $current = match ($seg) { 'admin' => $seg2 === 'backup' ? 'backup' : 'admin', 'maps' => 'maps', 'rooms' => 'rooms', 'schedules' => 'schedules', 'calendar' => 'calendar', 'availability' => 'availability', 'occurrences' => 'occurrences', 'users' => 'users', 'profile' => 'profile', default => $seg };
 }
 ?>
 <header class="topbar">
@@ -41,6 +42,8 @@ if ($current === '') {
       <a href="<?= url('rooms') ?>" class="<?= $current === 'rooms' ? 'active' : '' ?>"><span class="nav-icon">🚪</span> Rooms</a>
       <a href="<?= url('schedules') ?>" class="<?= $current === 'schedules' ? 'active' : '' ?>"><span class="nav-icon">📅</span> Schedules</a>
       <a href="<?= url('occurrences') ?>" class="<?= $current === 'occurrences' ? 'active' : '' ?>"><span class="nav-icon">🕘</span> Schedule History</a>
+      <p class="nav-section">System</p>
+      <a href="<?= url('admin/backup') ?>" class="<?= $current === 'backup' ? 'active' : '' ?>"><span class="nav-icon">💾</span> Backup</a>
       <p class="nav-section">People</p>
       <a href="<?= url('users') ?>" class="<?= $current === 'users' ? 'active' : '' ?>"><span class="nav-icon">👥</span> User List</a>
       <p class="nav-section">Account</p>
