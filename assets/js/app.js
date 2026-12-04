@@ -25,6 +25,111 @@ document.addEventListener('DOMContentLoaded', () => {
     toggle();
   }
 
+  // Organizer account picker: search box + dropdown, picked accounts become
+  // removable tags (each carrying a hidden organizer_ids[] input).
+  const picker = document.getElementById('organizer-picker');
+  if (picker) {
+    const dataEl = document.getElementById('organizer-users-json');
+    let users = [];
+    try { users = JSON.parse(dataEl ? dataEl.textContent : '[]'); } catch (e) { users = []; }
+    const byId = new Map(users.map((u) => [u.id, u]));
+    const tagsEl = document.getElementById('organizer-tags');
+    const input = document.getElementById('organizer-search');
+    const dropdown = document.getElementById('organizer-dropdown');
+    const selected = new Set(
+      [...tagsEl.querySelectorAll('.tag')].map((t) => Number(t.dataset.userId)).filter((id) => byId.has(id))
+    );
+    let activeIndex = -1;
+
+    const matches = () => {
+      const q = input.value.trim().toLowerCase();
+      return users.filter((u) => !selected.has(u.id)
+        && (u.username.toLowerCase().includes(q) || u.role.toLowerCase().includes(q)));
+    };
+
+    const renderDropdown = () => {
+      const list = matches();
+      activeIndex = -1;
+      dropdown.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'tag-option tag-option-empty';
+        empty.textContent = 'No matching account';
+        dropdown.appendChild(empty);
+      } else {
+        list.forEach((u) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tag-option';
+          btn.dataset.userId = String(u.id);
+          btn.textContent = u.username + ' (' + u.role + ')';
+          btn.addEventListener('click', () => addTag(u));
+          dropdown.appendChild(btn);
+        });
+      }
+      dropdown.hidden = false;
+    };
+
+    const hideDropdown = () => { dropdown.hidden = true; activeIndex = -1; };
+
+    const addTag = (u) => {
+      if (selected.has(u.id)) return;
+      selected.add(u.id);
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.dataset.userId = String(u.id);
+      tag.textContent = u.username + ' (' + u.role + ')';
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'tag-remove';
+      remove.setAttribute('aria-label', 'Remove ' + u.username);
+      remove.textContent = '×';
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = 'organizer_ids[]';
+      hidden.value = String(u.id);
+      tag.appendChild(remove);
+      tag.appendChild(hidden);
+      tagsEl.appendChild(tag);
+      input.value = '';
+      renderDropdown();
+      input.focus();
+    };
+
+    tagsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tag-remove');
+      if (!btn) return;
+      const tag = btn.closest('.tag');
+      selected.delete(Number(tag.dataset.userId));
+      tag.remove();
+      renderDropdown();
+    });
+
+    input.addEventListener('input', renderDropdown);
+    input.addEventListener('focus', renderDropdown);
+    input.addEventListener('keydown', (e) => {
+      const options = [...dropdown.querySelectorAll('.tag-option:not(.tag-option-empty)')];
+      if (e.key === 'Escape') { hideDropdown(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!options.length) return;
+        activeIndex = e.key === 'ArrowDown'
+          ? (activeIndex + 1) % options.length
+          : (activeIndex - 1 + options.length) % options.length;
+        options.forEach((o, i) => o.classList.toggle('active', i === activeIndex));
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const pick = options[activeIndex] || options[0];
+        if (pick) addTag(byId.get(Number(pick.dataset.userId)));
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!picker.contains(e.target)) hideDropdown();
+    });
+  }
+
   const modalEl = document.getElementById('confirmModal');
   const modalText = document.getElementById('confirmModalText');
   const modalYes = document.getElementById('confirmModalYes');

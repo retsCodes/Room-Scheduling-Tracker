@@ -258,6 +258,19 @@ body.sidebar-open .sidebar { width: var(--sidebar-w); flex-basis: var(--sidebar-
 .form .form-check-label { margin: 0; font-weight: 600; font-size: .92rem; line-height: 1.3; }
 .form fieldset { margin-bottom: .8rem; }
 .form fieldset:not(.weekdays) legend { font-weight: 600; font-size: .92rem; padding: 0; margin-bottom: .3rem; }
+/* Organizer tag picker: search box, dropdown of matching accounts, picked
+   accounts as removable lavender pills. */
+.tag-picker { position: relative; margin-bottom: .8rem; }
+.tag-picker-label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: .2rem; }
+.tag-list { display: flex; flex-wrap: wrap; gap: .45rem; margin: .35rem 0 .5rem; }
+.tag-list:empty { margin: 0; }
+.tag { display: inline-flex; align-items: center; gap: .35rem; background: #ede9fe; color: #4c1d95; border: 1px solid #c4b5fd; border-radius: 999px; padding: .28rem .4rem .28rem .7rem; font-size: .88rem; font-weight: 600; }
+.tag-remove { border: 0; background: transparent; color: inherit; font-size: 1rem; line-height: 1; cursor: pointer; padding: 0 .2rem; border-radius: 999px; }
+.tag-remove:hover { background: #ddd6fe; }
+.tag-dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); max-height: 220px; overflow-y: auto; margin-top: .25rem; }
+.tag-option { display: block; width: 100%; text-align: left; padding: .55rem .8rem; background: none; border: 0; cursor: pointer; font: inherit; font-size: .92rem; }
+.tag-option:hover, .tag-option.active { background: var(--blue-50); }
+.tag-option-empty { color: var(--muted); cursor: default; }
 .form-inline { display: flex; flex-direction: row; gap: .6rem; flex-wrap: wrap; align-items: center; }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
 .form-inline input, .form-inline select { width: auto; }

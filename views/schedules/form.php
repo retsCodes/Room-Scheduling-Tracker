@@ -15,16 +15,20 @@
     <input type="text" name="organizer_text" maxlength="255" value="<?= e($schedule['organizer_text'] ?? '') ?>" placeholder="e.g. Guest Lecturer">
     <span class="muted">Shown as the organizer instead of account names.</span>
   </label>
-  <fieldset>
-    <legend>Organizer accounts (optional)</legend>
-    <p class="muted">These accounts can manage this schedule, like its creator.</p>
-    <?php foreach ($organizerUsers ?? [] as $ou): ?>
-    <div class="form-check">
-      <input class="form-check-input" type="checkbox" name="organizer_ids[]" id="org-<?= (int) $ou['user_id'] ?>" value="<?= (int) $ou['user_id'] ?>" <?= in_array((int) $ou['user_id'], $organizerIds ?? [], true) ? 'checked' : '' ?>>
-      <label class="form-check-label" for="org-<?= (int) $ou['user_id'] ?>"><?= e($ou['username']) ?> (<?= e(role_label($ou['role'])) ?>)</label>
+  <div class="tag-picker" id="organizer-picker">
+    <span class="tag-picker-label">Organizer accounts (optional)</span>
+    <p class="muted">These accounts can manage this schedule, like its creator. Type to search, pick an account to add it as a tag.</p>
+    <?php $orgById = []; foreach ($organizerUsers ?? [] as $ou) { $orgById[(int) $ou['user_id']] = $ou; } ?>
+    <div class="tag-list" id="organizer-tags">
+      <?php foreach ($organizerIds ?? [] as $oid): ?>
+        <?php $ou = $orgById[(int) $oid] ?? null; if (!$ou) continue; ?>
+        <span class="tag" data-user-id="<?= (int) $ou['user_id'] ?>"><?= e($ou['username']) ?> (<?= e(role_label($ou['role'])) ?>)<button type="button" class="tag-remove" aria-label="Remove <?= e($ou['username']) ?>">×</button><input type="hidden" name="organizer_ids[]" value="<?= (int) $ou['user_id'] ?>"></span>
+      <?php endforeach; ?>
     </div>
-    <?php endforeach; ?>
-  </fieldset>
+    <input type="text" id="organizer-search" placeholder="Type an account name…" autocomplete="off">
+    <div class="tag-dropdown" id="organizer-dropdown" hidden></div>
+    <script type="application/json" id="organizer-users-json"><?= json_encode(array_map(fn ($u) => ['id' => (int) $u['user_id'], 'username' => $u['username'], 'role' => role_label($u['role'])], $organizerUsers ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+  </div>
   <?php endif; ?>
   <label>Room
     <select name="room_id" required>
