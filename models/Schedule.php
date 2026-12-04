@@ -387,6 +387,10 @@ final class Schedule
             $cols[] = 'batch_id';
             $vals[] = $data['batch_id'] ? (int) $data['batch_id'] : null;
         }
+        if (array_key_exists('admin_confirmed', $data)) {
+            $cols[] = 'admin_confirmed';
+            $vals[] = !empty($data['admin_confirmed']) ? 1 : 0;
+        }
         $this->db->run(
             'INSERT INTO tblSchedules (' . implode(', ', $cols) . ') VALUES ('
             . implode(', ', array_fill(0, count($cols), '?')) . ')',
@@ -457,6 +461,25 @@ final class Schedule
         $this->db->run(
             'UPDATE tblSchedules SET admin_confirmed = ? WHERE schedule_id = ?',
             [$confirmed ? 1 : 0, $id]
+        );
+    }
+
+    public function countUnconfirmedInBatch(int $batchId): int
+    {
+        $row = $this->db->one(
+            'SELECT COUNT(*) AS n FROM tblSchedules WHERE batch_id = ? AND admin_confirmed = 0',
+            [$batchId]
+        );
+        return (int) ($row['n'] ?? 0);
+    }
+
+    // Confirm every unconfirmed schedule in a batch at once. Returns how
+    // many were confirmed.
+    public function confirmBatch(int $batchId): int
+    {
+        return $this->db->run(
+            'UPDATE tblSchedules SET admin_confirmed = 1 WHERE batch_id = ? AND admin_confirmed = 0',
+            [$batchId]
         );
     }
 

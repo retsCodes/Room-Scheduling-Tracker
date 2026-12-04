@@ -74,6 +74,9 @@ $canCreate = !empty($preview['rows']) || $remappable > 0;
 </table>
 <?php endif; ?>
 <?php if ($canCreate): ?>
+  <?php if (\App\Core\Auth::isAdminMode()): ?>
+  <p><label><input type="checkbox" name="confirm_all" value="1" style="width:auto"> Confirm all schedules in this group</label> <span class="muted">(admin — the schedules are confirmed straight away instead of waiting for a per-schedule confirm)</span></p>
+  <?php endif; ?>
   <button class="btn btn-primary" type="submit"><?= !empty($preview['rows']) ? 'Create ' . count($preview['rows']) . ' schedule(s)' : 'Create remapped schedule(s)' ?></button>
   <?php if ($remappable > 0): ?><p class="muted">Rows you remap above are created too. Rows left skipped are kept with the group, so you can retry them once their rooms exist.</p><?php endif; ?>
 </form>

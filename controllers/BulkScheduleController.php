@@ -157,6 +157,9 @@ final class BulkScheduleController
         $organizer = $this->resolveOrganizer($preview['instructor'] ?? null);
         $startDate = $preview['effectivity_date'] ?? date('Y-m-d');
         $filename = (string) $preview['filename'];
+        // Admins can confirm the whole group straight away; a forged
+        // checkbox from a teacher is ignored.
+        $confirmAll = Auth::isAdmin() && (($_POST['confirm_all'] ?? '') === '1');
         $this->db->begin();
         try {
             $batchId = $this->batches->create([
@@ -165,7 +168,7 @@ final class BulkScheduleController
                 'instructor_name' => $organizer['display'],
                 'skipped_json' => empty($remainingSkipped) ? null : json_encode($remainingSkipped),
             ]);
-            [$created, $conflictCount] = $this->createFromRows($toCreate, $organizer, $startDate, $batchId, $filename);
+            [$created, $conflictCount] = $this->createFromRows($toCreate, $organizer, $startDate, $batchId, $filename, $confirmAll);
             $this->db->commit();
         } catch (\Throwable $e) {
             $this->db->rollback();
@@ -174,6 +177,9 @@ final class BulkScheduleController
         }
         unset($_SESSION[self::SESSION_KEY]);
         $msg = 'Created ' . $created . ' schedule(s) from ' . $filename . '.';
+        if ($confirmAll && $created > 0) {
+            $msg .= ' All ' . $created . ' schedule(s) are confirmed.';
+        }
         if ($remapped > 0) {
             $msg .= ' ' . $remapped . ' skipped row(s) were created in the rooms you picked.';
         }
@@ -286,7 +292,7 @@ final class BulkScheduleController
     // Create schedules from parsed rows (preview rows, remapped skipped
     // rows, or retried skipped rows) inside the caller's transaction.
     // Returns [created count, overlapping occurrence count].
-    private function createFromRows(array $rows, array $organizer, string $startDate, int $batchId, string $filename): array
+    private function createFromRows(array $rows, array $organizer, string $startDate, int $batchId, string $filename, bool $confirmAll = false): array
     {
         $created = 0;
         $conflictCount = 0;
@@ -307,6 +313,7 @@ final class BulkScheduleController
                 'schedule_status' => 'active',
                 'days' => $row['days'],
                 'batch_id' => $batchId,
+                'admin_confirmed' => $confirmAll ? 1 : 0,
             ];
             // Check conflicts over the same 90-day window generate()
             // will materialise, so the count matches what gets created.
@@ -350,7 +357,30 @@ final class BulkScheduleController
             'schedules' => $schedules,
             'canManage' => $this->batches->canManage($batch, Auth::id(), Auth::isAdmin()),
             'canEdit' => $canEdit,
+            'unconfirmed' => $this->schedules->countUnconfirmedInBatch($id),
         ]);
+    }
+
+    // Confirm every unconfirmed schedule in the group at once (admin
+    // only) — instead of opening each schedule and confirming it one by
+    // one.
+    public function confirmAll(int $id): void
+    {
+        Auth::requireAdmin();
+        if (!is_post() || !verify_csrf()) {
+            flash('error', 'Invalid request.');
+            redirect('batches/' . $id);
+        }
+        $batch = $this->batches->find($id);
+        if ($batch === null) {
+            flash('error', 'Upload group not found.');
+            redirect('batches');
+        }
+        $n = $this->schedules->confirmBatch($id);
+        flash('success', $n > 0
+            ? 'Confirmed ' . $n . ' schedule(s) in this group.'
+            : 'Every schedule in this group is already confirmed.');
+        redirect('batches/' . $id);
     }
 
     public function destroy(int $id): void

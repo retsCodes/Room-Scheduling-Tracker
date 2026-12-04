@@ -9,7 +9,15 @@
 </div>
 <div class="page-head">
   <h2>Schedules in this group</h2>
+  <div>
+  <?php if (\App\Core\Auth::isAdminMode() && ($unconfirmed ?? 0) > 0): ?>
+  <form method="post" action="<?= url('batches/' . (int) $batch['batch_id'] . '/confirm-all') ?>" data-confirm="Confirm all <?= (int) $unconfirmed ?> unconfirmed schedule(s) in this group?" style="display:inline">
+    <?= csrf_field() ?>
+    <button class="btn btn-primary" type="submit">Confirm all (<?= (int) $unconfirmed ?>)</button>
+  </form>
+  <?php endif; ?>
   <?php if ($canManage): ?><a class="btn btn-primary" href="<?= url('schedules/create?batch_id=' . (int) $batch['batch_id']) ?>">+ Add schedule</a><?php endif; ?>
+  </div>
 </div>
 <?php if (empty($schedules)): ?>
   <p class="muted">This group has no schedules left.<?php if ($canManage): ?> <a href="<?= url('schedules/create?batch_id=' . (int) $batch['batch_id']) ?>">Add one</a>, or delete the empty group below.<?php endif; ?></p>

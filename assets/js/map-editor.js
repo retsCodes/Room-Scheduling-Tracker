@@ -414,6 +414,31 @@
     });
   });
 
+  // Turn a room into a solid decoration box (the CR treatment): the room
+  // is removed and a grey labelled box takes its place, so it shows on
+  // the map without being a bookable room or an "unavailable" one. The
+  // new decoration is selected, so its label and colour can be tweaked
+  // right away. Saving applies both halves (room deleted, box saved).
+  document.getElementById('convert-deco').addEventListener('click', function () {
+    var r = findRoom(selectedId);
+    if (!r) return;
+    window.showConfirm('Turn "' + r.room_name + '" into a decoration box instead of a room?', function () {
+      var b = boundsOf(r);
+      if (r.room_id > 0) deleted.push(r.room_id);
+      rooms = rooms.filter(function (x) { return x.room_id !== selectedId; });
+      selectedId = null;
+      decorations.push({
+        type: 'box',
+        x: Math.round(b.x), y: Math.round(b.y),
+        width: Math.max(40, Math.round(b.w)), height: Math.max(40, Math.round(b.h)),
+        fill: '#94a3b8', label: r.room_name,
+      });
+      renderAll();
+      selectDeco(decorations.length - 1);
+      markUnsaved();
+    });
+  });
+
   document.getElementById('discard-layout').addEventListener('click', function () {
     if (!unsaved) return;
     window.showConfirm('Discard all unsaved changes?', function () {

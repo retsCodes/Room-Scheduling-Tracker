@@ -267,6 +267,8 @@ try {
         $bulkCtl->remove((int) $p['id'], (int) $p['scheduleId']);
     } elseif (($p = $match($segments, 'batches/{id}/retry-skipped')) && $isPost) {
         $bulkCtl->retrySkipped((int) $p['id']);
+    } elseif (($p = $match($segments, 'batches/{id}/confirm-all')) && $isPost) {
+        $bulkCtl->confirmAll((int) $p['id']);
     } elseif ($path === 'occurrences' && !$isPost) {
         $occCtl->index();
     } elseif (($p = $match($segments, 'occurrences/{id}/status')) && $isPost) {
