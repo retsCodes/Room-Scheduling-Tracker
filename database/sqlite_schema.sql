@@ -146,3 +146,27 @@ CREATE TABLE IF NOT EXISTS tblNotifications (
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON tblNotifications(user_id, is_read, created_at);
+
+-- ---------------------------------------------------------------------------
+-- tblHelpdeskTickets + tblHelpdeskReplies — helpdesk messages to the admins (round 49)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tblHelpdeskTickets (
+  ticket_id  INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  subject    VARCHAR(150) NOT NULL,
+  message    TEXT NOT NULL,
+  status     VARCHAR(20) NOT NULL DEFAULT 'open',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CHECK (status IN ('open', 'closed'))
+);
+CREATE INDEX IF NOT EXISTS idx_tickets_user ON tblHelpdeskTickets(user_id, status, created_at);
+
+CREATE TABLE IF NOT EXISTS tblHelpdeskReplies (
+  reply_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+  ticket_id  INTEGER NOT NULL REFERENCES tblHelpdeskTickets(ticket_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  user_id    INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  message    TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_replies_ticket ON tblHelpdeskReplies(ticket_id, created_at);

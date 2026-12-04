@@ -44,6 +44,7 @@ if ($current === '') {
       <a href="<?= url('occurrences') ?>" class="<?= $current === 'occurrences' ? 'active' : '' ?>"><span class="nav-icon">🕘</span> Schedule History</a>
       <p class="nav-section">System</p>
       <a href="<?= url('admin/backup') ?>" class="<?= $current === 'backup' ? 'active' : '' ?>"><span class="nav-icon">💾</span> Backup</a>
+      <a href="<?= url('helpdesk') ?>" class="<?= $current === 'helpdesk' ? 'active' : '' ?>"><span class="nav-icon">💬</span> Helpdesk<?php if (($awaitingHelpdesk ?? 0) > 0): ?> <span class="notif-badge" style="position:static;margin-left:auto"><?= (int) $awaitingHelpdesk ?></span><?php endif; ?></a>
       <p class="nav-section">People</p>
       <a href="<?= url('users') ?>" class="<?= $current === 'users' ? 'active' : '' ?>"><span class="nav-icon">👥</span> User List</a>
       <p class="nav-section">Account</p>

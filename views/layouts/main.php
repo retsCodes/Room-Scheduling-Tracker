@@ -47,6 +47,7 @@ if ($current === '') {
       <a href="<?= url('occurrences') ?>" class="<?= $current === 'occurrences' ? 'active' : '' ?>"><span class="nav-icon">🕘</span><span class="nav-label">Schedule History</span></a>
       <p class="nav-section">Account</p>
       <a href="<?= url('profile') ?>" class="<?= $current === 'profile' ? 'active' : '' ?>"><span class="nav-icon">👤</span><span class="nav-label">My Profile</span></a>
+      <?php if (\App\Core\Auth::canBook()): ?><a href="<?= url('helpdesk') ?>" class="<?= $current === 'helpdesk' ? 'active' : '' ?>"><span class="nav-icon">💬</span><span class="nav-label">Helpdesk</span></a><?php endif; ?>
     </nav>
     <div class="sidebar-foot">
       <?php if ($isAdmin): ?>

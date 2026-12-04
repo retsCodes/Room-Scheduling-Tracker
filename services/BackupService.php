@@ -18,6 +18,13 @@ use App\Core\Database;
 // leaves the database exactly as it was.
 final class BackupService
 {
+    // Tables a backup may lack because they were added after it was made
+    // (they restore empty). Everything else must be present.
+    public const OPTIONAL_TABLES = [
+        'tblHelpdeskTickets',
+        'tblHelpdeskReplies',
+    ];
+
     // Dependency order: a row's parents always come before it.
     public const TABLES = [
         'tblUsers',
@@ -30,6 +37,8 @@ final class BackupService
         'tblScheduleOccurrences',
         'tblScheduleOrganizers',
         'tblNotifications',
+        'tblHelpdeskTickets',
+        'tblHelpdeskReplies',
     ];
 
     public const LABELS = [
@@ -43,6 +52,8 @@ final class BackupService
         'tblScheduleOccurrences' => 'Occurrences',
         'tblScheduleOrganizers' => 'Organizer links',
         'tblNotifications' => 'Notifications',
+        'tblHelpdeskTickets' => 'Helpdesk tickets',
+        'tblHelpdeskReplies' => 'Helpdesk replies',
     ];
 
     // PHP's default upload limit is 2 MB; a backup of this system is far
@@ -51,11 +62,15 @@ final class BackupService
 
     public function __construct(private Database $db) {}
 
-    // How many rows each data table has right now.
+    // How many rows each data table has right now (tables that do not
+    // exist yet — before their migration runs — are left out).
     public function counts(): array
     {
         $counts = [];
         foreach (self::TABLES as $table) {
+            if (!$this->tableExists($table)) {
+                continue;
+            }
             $counts[$table] = (int) ($this->db->one("SELECT COUNT(*) AS c FROM $table")['c'] ?? 0);
         }
         return $counts;
@@ -66,6 +81,9 @@ final class BackupService
     {
         $tables = [];
         foreach (self::TABLES as $table) {
+            if (!$this->tableExists($table)) {
+                continue;
+            }
             $tables[$table] = $this->db->all("SELECT * FROM $table");
         }
         return [
@@ -95,6 +113,12 @@ final class BackupService
         $tables = [];
         foreach (self::TABLES as $table) {
             if (!isset($data['tables'][$table]) || !is_array($data['tables'][$table])) {
+                // Tables added after the backup was made (helpdesk, round 49)
+                // are allowed to be missing — they restore empty.
+                if (in_array($table, self::OPTIONAL_TABLES, true)) {
+                    $tables[$table] = [];
+                    continue;
+                }
                 return ["That backup is missing the $table data.", []];
             }
             foreach ($data['tables'][$table] as $row) {
@@ -114,21 +138,25 @@ final class BackupService
 
     // Replaces every data table with the backup's rows. Runs in one
     // transaction: any failure rolls everything back and re-enables
-    // foreign keys. Returns the restored row count per table.
+    // foreign keys. Returns the restored row count per table. A table
+    // that does not exist in this database yet (its migration has not
+    // run) is skipped, and a backup that predates a table restores it
+    // empty.
     public function restore(array $tables): array
     {
+        $present = array_values(array_filter(self::TABLES, fn ($t) => $this->tableExists($t)));
         $columns = [];
-        foreach (self::TABLES as $table) {
+        foreach ($present as $table) {
             $columns[$table] = $this->columns($table);
         }
         $restored = [];
         $this->db->begin();
         try {
             $this->foreignKeys(false);
-            foreach (array_reverse(self::TABLES) as $table) {
+            foreach (array_reverse($present) as $table) {
                 $this->db->run("DELETE FROM $table");
             }
-            foreach (self::TABLES as $table) {
+            foreach ($present as $table) {
                 $count = 0;
                 foreach ($tables[$table] as $row) {
                     // Only columns this version of the table actually has.
@@ -154,6 +182,23 @@ final class BackupService
             throw $e;
         }
         return $restored;
+    }
+
+    // Whether a table exists in this database. A table whose migration has
+    // not run yet is skipped by export and restore instead of crashing.
+    private array $tableExistsCache = [];
+
+    private function tableExists(string $table): bool
+    {
+        if (!array_key_exists($table, $this->tableExistsCache)) {
+            try {
+                $this->db->one("SELECT 1 FROM $table LIMIT 1");
+                $this->tableExistsCache[$table] = true;
+            } catch (\Throwable $e) {
+                $this->tableExistsCache[$table] = false;
+            }
+        }
+        return $this->tableExistsCache[$table];
     }
 
     private function foreignKeys(bool $on): void

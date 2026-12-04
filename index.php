@@ -40,6 +40,7 @@ use App\Controllers\BackupController;
 use App\Core\Auth;
 use App\Controllers\BulkScheduleController;
 use App\Controllers\DashboardController;
+use App\Controllers\HelpdeskController;
 use App\Controllers\MapController;
 use App\Controllers\NotificationController;
 use App\Controllers\OccurrenceController;
@@ -57,6 +58,7 @@ use App\Models\ScheduleOccurrence;
 use App\Models\User;
 use App\Services\AvailabilityService;
 use App\Services\BackupService;
+use App\Services\HelpdeskService;
 use App\Services\NotificationService;
 use App\Services\RecurrenceService;
 
@@ -84,6 +86,13 @@ function view(string $name, array $data = []): void
     $unreadNotifications = 0;
     if (Auth::check() && isset($notif)) {
         $unreadNotifications = $notif->unreadCount(Auth::id());
+    }
+    // Helpdesk badge for the admin sidebar: open tickets waiting on an
+    // admin reply (0 when the tables do not exist yet).
+    global $helpdesk;
+    $awaitingHelpdesk = 0;
+    if (Auth::check() && Auth::isAdmin() && isset($helpdesk)) {
+        $awaitingHelpdesk = $helpdesk->awaitingAdminCount();
     }
     $viewFile = __DIR__ . '/views/' . $name . '.php';
     if (!is_file($viewFile)) {
@@ -115,6 +124,7 @@ $exceptions  = new ScheduleException($db);
 $recurrence  = new RecurrenceService($occurrences, $exceptions);
 $availability = new AvailabilityService($occurrences, $rooms);
 $notif       = new NotificationService($db);
+$helpdesk    = new HelpdeskService($db);
 
 $auth        = new AuthController($users);
 $adminCtl    = new AdminController($users, $rooms, $maps, $schedules, $occurrences, $availability, $batches);
@@ -129,6 +139,7 @@ $availCtl    = new AvailabilityController($availability, $rooms, $maps);
 $userCtl     = new UserController($users, $schedules);
 $profileCtl  = new ProfileController($users, $schedules);
 $backupCtl   = new BackupController(new BackupService($db));
+$helpdeskCtl = new HelpdeskController($helpdesk, $notif);
 
 
 
@@ -185,6 +196,20 @@ try {
         $backupCtl->export();
     } elseif ($path === 'admin/backup/import' && $isPost) {
         $backupCtl->import();
+    } elseif ($path === 'helpdesk' && !$isPost) {
+        $helpdeskCtl->index();
+    } elseif ($path === 'helpdesk/create' && !$isPost) {
+        $helpdeskCtl->create();
+    } elseif ($path === 'helpdesk' && $isPost) {
+        $helpdeskCtl->store();
+    } elseif (($p = $match($segments, 'helpdesk/{id}/reply')) && $isPost) {
+        $helpdeskCtl->reply((int) $p['id']);
+    } elseif (($p = $match($segments, 'helpdesk/{id}/close')) && $isPost) {
+        $helpdeskCtl->close((int) $p['id']);
+    } elseif (($p = $match($segments, 'helpdesk/{id}/reopen')) && $isPost) {
+        $helpdeskCtl->reopen((int) $p['id']);
+    } elseif (($p = $match($segments, 'helpdesk/{id}')) && !$isPost) {
+        $helpdeskCtl->show((int) $p['id']);
     } elseif ($path === 'login' && !$isPost) {
         $auth->showLogin();
     } elseif ($path === 'login' && $isPost) {

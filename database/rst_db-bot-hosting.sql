@@ -205,3 +205,35 @@ CREATE TABLE IF NOT EXISTS tblNotifications (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- ---------------------------------------------------------------------------
+-- tblHelpdeskTickets + tblHelpdeskReplies — helpdesk messages to the admins (round 49)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tblHelpdeskTickets (
+  ticket_id  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id    INT UNSIGNED NOT NULL,
+  subject    VARCHAR(150) NOT NULL,
+  message    TEXT NOT NULL,
+  status     VARCHAR(20) NOT NULL DEFAULT 'open',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (ticket_id),
+  KEY idx_tickets_user (user_id, status, created_at),
+  CONSTRAINT fk_tickets_user FOREIGN KEY (user_id)
+    REFERENCES tblUsers (user_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT chk_tickets_status CHECK (status IN ('open', 'closed'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS tblHelpdeskReplies (
+  reply_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  ticket_id  INT UNSIGNED NOT NULL,
+  user_id    INT UNSIGNED NOT NULL,
+  message    TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (reply_id),
+  KEY idx_replies_ticket (ticket_id, created_at),
+  CONSTRAINT fk_replies_ticket FOREIGN KEY (ticket_id)
+    REFERENCES tblHelpdeskTickets (ticket_id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_replies_user FOREIGN KEY (user_id)
+    REFERENCES tblUsers (user_id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
