@@ -34,13 +34,23 @@
     <script type="application/json" id="organizer-users-json"><?= json_encode(array_map(fn ($u) => ['id' => (int) $u['user_id'], 'username' => $u['username'], 'role' => role_label($u['role'])], $organizerUsers ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
   </div>
   <?php endif; ?>
-  <label>Room
-    <select name="room_id" required>
-      <?php foreach ($rooms as $r): ?>
-        <option value="<?= (int) $r['room_id'] ?>" <?= (int) ($schedule['room_id'] ?? $prefill['room_id'] ?? 0) === (int) $r['room_id'] ? 'selected' : '' ?>><?= e($r['room_name']) ?> - <?= e($r['map_name']) ?></option>
-      <?php endforeach; ?>
-    </select>
-  </label>
+  <?php $selectedRoomId = (int) ($schedule['room_id'] ?? $prefill['room_id'] ?? 0);
+  $selectedRoomLabel = '';
+  foreach ($rooms as $r) { if ((int) $r['room_id'] === $selectedRoomId) { $selectedRoomLabel = $r['room_name'] . ' - ' . $r['map_name']; break; } } ?>
+  <div class="tag-picker" id="room-picker">
+    <span class="tag-picker-label">Room</span>
+    <input type="hidden" name="room_id" id="room-id" value="<?= $selectedRoomId ?>">
+    <input type="text" id="room-search" autocomplete="off" placeholder="Type a room name…" value="<?= e($selectedRoomLabel) ?>">
+    <div class="tag-dropdown" id="room-dropdown" hidden></div>
+    <script type="application/json" id="rooms-json"><?= json_encode(array_map(fn ($r) => ['id' => (int) $r['room_id'], 'label' => $r['room_name'] . ' - ' . $r['map_name']], $rooms), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+    <noscript>
+      <select name="room_id" required>
+        <?php foreach ($rooms as $r): ?>
+          <option value="<?= (int) $r['room_id'] ?>" <?= $selectedRoomId === (int) $r['room_id'] ? 'selected' : '' ?>><?= e($r['room_name']) ?> - <?= e($r['map_name']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </noscript>
+  </div>
   <label>Recurrence
     <select name="recurrence_type" id="recurrence_type">
       <?php foreach (['one_time' => 'One time', 'daily' => 'Daily', 'weekly' => 'Weekly', 'monthly' => 'Monthly'] as $v => $label): ?>

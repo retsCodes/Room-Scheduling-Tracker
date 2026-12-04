@@ -130,6 +130,99 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Room picker on the schedule form: a text field with a dropdown of the
+  // existing rooms, filtered as you type. The picked room's id goes into
+  // the hidden room_id field; typing anything else clears it, so the form
+  // can never submit a room id that does not match the text.
+  const roomPicker = document.getElementById('room-picker');
+  if (roomPicker) {
+    const dataEl = document.getElementById('rooms-json');
+    let rooms = [];
+    try { rooms = JSON.parse(dataEl ? dataEl.textContent : '[]'); } catch (e) { rooms = []; }
+    const byId = new Map(rooms.map((r) => [r.id, r]));
+    const byLabel = new Map(rooms.map((r) => [r.label.toLowerCase(), r]));
+    const hidden = document.getElementById('room-id');
+    const input = document.getElementById('room-search');
+    const dropdown = document.getElementById('room-dropdown');
+    let activeIndex = -1;
+
+    const matches = () => {
+      const q = input.value.trim().toLowerCase();
+      return rooms.filter((r) => r.label.toLowerCase().includes(q));
+    };
+
+    const renderDropdown = () => {
+      const list = matches();
+      activeIndex = -1;
+      dropdown.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'tag-option tag-option-empty';
+        empty.textContent = 'No matching room';
+        dropdown.appendChild(empty);
+      } else {
+        list.forEach((r) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tag-option';
+          btn.dataset.roomId = String(r.id);
+          btn.textContent = r.label;
+          btn.addEventListener('click', () => pick(r));
+          dropdown.appendChild(btn);
+        });
+      }
+      dropdown.hidden = false;
+    };
+
+    const hideDropdown = () => { dropdown.hidden = true; activeIndex = -1; };
+
+    const pick = (r) => {
+      hidden.value = String(r.id);
+      input.value = r.label;
+      hideDropdown();
+    };
+
+    input.addEventListener('input', () => {
+      // Text no longer matches a picked room: clear the id until a room
+      // is picked again (an exact typed match re-links it).
+      const exact = byLabel.get(input.value.trim().toLowerCase());
+      hidden.value = exact ? String(exact.id) : '';
+      renderDropdown();
+    });
+    input.addEventListener('focus', renderDropdown);
+    input.addEventListener('keydown', (e) => {
+      const options = [...dropdown.querySelectorAll('.tag-option:not(.tag-option-empty)')];
+      if (e.key === 'Escape') { hideDropdown(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!options.length) return;
+        activeIndex = e.key === 'ArrowDown'
+          ? (activeIndex + 1) % options.length
+          : (activeIndex - 1 + options.length) % options.length;
+        options.forEach((o, i) => o.classList.toggle('active', i === activeIndex));
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const picked = options[activeIndex] || options[0];
+        if (picked) pick(byId.get(Number(picked.dataset.roomId)));
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!roomPicker.contains(e.target)) hideDropdown();
+    });
+    const form = roomPicker.closest('form');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        if (!hidden.value) {
+          e.preventDefault();
+          input.focus();
+          renderDropdown();
+        }
+      });
+    }
+  }
+
   const modalEl = document.getElementById('confirmModal');
   const modalText = document.getElementById('confirmModalText');
   const modalYes = document.getElementById('confirmModalYes');
