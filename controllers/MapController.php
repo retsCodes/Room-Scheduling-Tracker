@@ -203,6 +203,13 @@ final class MapController
             $byId[(int) $ex['room_id']] = $ex;
             $byName[strtolower(trim($ex['room_name']))] = $ex;
         }
+        // Names of every room in this file, for the id fallback below.
+        $fileNames = [];
+        foreach ($rooms as $r) {
+            if (is_array($r) && trim((string) ($r['room_name'] ?? '')) !== '') {
+                $fileNames[strtolower(trim((string) $r['room_name']))] = true;
+            }
+        }
         $saved = 0; $created = 0;
         foreach ($rooms as $r) {
             if (!is_array($r) || trim((string) ($r['room_name'] ?? '')) === '') continue;
@@ -216,17 +223,32 @@ final class MapController
                 'room_description' => trim((string) ($r['room_description'] ?? '')) ?: null,
                 'room_status' => in_array($r['room_status'] ?? '', Room::STATUSES, true) ? $r['room_status'] : 'active',
             ];
-            $match = null;
-            if (!empty($r['room_id']) && isset($byId[(int) $r['room_id']])) {
-                $match = $byId[(int) $r['room_id']];
-            } elseif (isset($byName[strtolower($data['room_name'])])) {
-                $match = $byName[strtolower($data['room_name'])];
+            // Match by name first: names are unique per map, while the ids
+            // in a file go stale after the first import (new rooms get fresh
+            // auto-increment ids in file order, which need not match the
+            // file's ids). Matching a stale id first renames the wrong room
+            // and can hit the unique (map_id, room_name) constraint.
+            $match = $byName[strtolower($data['room_name'])] ?? null;
+            if (!$match && !empty($r['room_id']) && isset($byId[(int) $r['room_id']])) {
+                // Id fallback is only for renames, and only when the row the
+                // id points at is not claimed by another entry in this file.
+                $idRow = $byId[(int) $r['room_id']];
+                if (!isset($fileNames[strtolower(trim((string) $idRow['room_name']))])) {
+                    $match = $idRow;
+                }
             }
             if ($match) {
                 $this->rooms->update((int) $match['room_id'], $data);
+                // Keep the lookups in sync so a rename mid-import cannot
+                // collide with a later row of the same file.
+                unset($byName[strtolower(trim((string) $match['room_name']))]);
+                $byName[strtolower($data['room_name'])] = ['room_id' => (int) $match['room_id'], 'room_name' => $data['room_name']];
+                $byId[(int) $match['room_id']] = ['room_id' => (int) $match['room_id'], 'room_name' => $data['room_name']];
                 $saved++;
             } else {
-                $this->rooms->create($data);
+                $newId = $this->rooms->create($data);
+                $byName[strtolower($data['room_name'])] = ['room_id' => $newId, 'room_name' => $data['room_name']];
+                $byId[$newId] = ['room_id' => $newId, 'room_name' => $data['room_name']];
                 $created++;
             }
         }
