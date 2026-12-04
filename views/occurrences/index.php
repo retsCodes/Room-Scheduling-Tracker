@@ -23,4 +23,5 @@
     <?php endforeach; ?>
   </tbody>
 </table>
+<?= pagination_links($pagination ?? []) ?>
 <?php endif; ?>

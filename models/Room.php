@@ -24,7 +24,7 @@ final class Room
     }
 
     
-    public function all(?int $mapId = null, bool $activeOnly = false): array
+    public function all(?int $mapId = null, bool $activeOnly = false, int $limit = 0, int $offset = 0): array
     {
         $sql = 'SELECT r.*, m.map_name, m.floor_number
                 FROM tblRooms r JOIN tblMaps m ON m.map_id = r.map_id';
@@ -40,7 +40,30 @@ final class Room
         if ($where) {
             $sql .= ' WHERE ' . implode(' AND ', $where);
         }
-        return $this->db->all($sql . ' ORDER BY m.floor_number, r.room_name', $params);
+        $sql .= ' ORDER BY m.floor_number, r.room_name';
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . max(0, (int) $offset);
+        }
+        return $this->db->all($sql, $params);
+    }
+
+    public function countAll(?int $mapId = null, bool $activeOnly = false): int
+    {
+        $sql = 'SELECT COUNT(*) AS n FROM tblRooms r JOIN tblMaps m ON m.map_id = r.map_id';
+        $params = [];
+        $where = [];
+        if ($mapId !== null) {
+            $where[] = 'r.map_id = ?';
+            $params[] = $mapId;
+        }
+        if ($activeOnly) {
+            $where[] = "r.room_status = 'active'";
+        }
+        if ($where) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $row = $this->db->one($sql, $params);
+        return (int) ($row['n'] ?? 0);
     }
 
     public function create(array $data): int

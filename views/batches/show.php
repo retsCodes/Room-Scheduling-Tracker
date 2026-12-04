@@ -17,6 +17,7 @@
   </form>
   <?php endif; ?>
   <?php if ($canManage): ?><a class="btn btn-primary" href="<?= url('schedules/create?batch_id=' . (int) $batch['batch_id']) ?>">+ Add schedule</a><?php endif; ?>
+  <?php if (\App\Core\Auth::isAdminMode()): ?><a class="btn" href="<?= url('batches/' . (int) $batch['batch_id'] . '/edit') ?>">Edit group</a><?php endif; ?>
   </div>
 </div>
 <?php if (empty($schedules)): ?>

@@ -20,4 +20,5 @@
     </button>
   </form>
   <?php endforeach; ?>
+<?= pagination_links($pagination ?? []) ?>
 <?php endif; ?>

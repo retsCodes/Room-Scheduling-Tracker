@@ -40,12 +40,20 @@ final class User
     }
 
     
-    public function all(): array
+    public function all(int $limit = 0, int $offset = 0): array
     {
-        return $this->db->all(
-            'SELECT user_id, username, email, profile_img, role, section, org_name, phone_number
-             FROM tblUsers ORDER BY username'
-        );
+        $sql = 'SELECT user_id, username, email, profile_img, role, section, org_name, phone_number
+             FROM tblUsers ORDER BY username';
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . max(0, (int) $offset);
+        }
+        return $this->db->all($sql);
+    }
+
+    public function countAll(): int
+    {
+        $row = $this->db->one('SELECT COUNT(*) AS n FROM tblUsers');
+        return (int) ($row['n'] ?? 0);
     }
 
     // Accounts that can book rooms and manage schedules, for the organizer

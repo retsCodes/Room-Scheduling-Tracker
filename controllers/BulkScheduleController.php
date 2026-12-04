@@ -39,9 +39,11 @@ final class BulkScheduleController
     public function index(): void
     {
         Auth::requireLogin();
+        $pg = pagination($this->batches->countForUser(Auth::id(), Auth::isAdmin()), 20);
         view('batches/index', [
             'title' => 'Bulk uploads',
-            'batches' => $this->batches->allForUser(Auth::id(), Auth::isAdmin()),
+            'batches' => $this->batches->allForUser(Auth::id(), Auth::isAdmin(), $pg['perPage'], $pg['offset']),
+            'pagination' => $pg,
         ]);
     }
 
@@ -406,6 +408,104 @@ final class BulkScheduleController
             'canEdit' => $canEdit,
             'unconfirmed' => $this->schedules->countUnconfirmedInBatch($id),
         ]);
+    }
+
+    // Edit a whole upload group at once (admin only): the instructor name
+    // text and the instructor accounts, with the same search + tag picker
+    // the single schedule form uses. The change applies to every schedule
+    // in the group — the batch's instructor_name, each schedule's
+    // organizer_text, and each schedule's listed organizer accounts.
+    // The creator of each schedule (organizer_id) is left alone, exactly
+    // like the single form.
+    public function edit(int $id): void
+    {
+        Auth::requireAdmin();
+        $batch = $this->batches->find($id);
+        if ($batch === null) {
+            flash('error', 'Upload group not found.');
+            redirect('batches');
+        }
+        $schedules = $this->schedules->all(['batch_id' => $id]);
+        $organizerIds = [];
+        foreach ($schedules as $s) {
+            foreach ($this->schedules->organizerUserIds((int) $s['schedule_id']) as $uid) {
+                $organizerIds[$uid] = true;
+            }
+        }
+        view('batches/edit', [
+            'title' => 'Edit group: ' . $batch['source_filename'],
+            'batch' => $batch,
+            'schedule_count' => count($schedules),
+            'organizerUsers' => $this->users->bookable(),
+            'organizerIds' => array_keys($organizerIds),
+            'showOrganizerFields' => $this->schedules->hasOrganizersTable() && $this->schedules->hasOrganizerTextColumn(),
+        ]);
+    }
+
+    public function update(int $id): void
+    {
+        Auth::requireAdmin();
+        if (!is_post() || !verify_csrf()) {
+            flash('error', 'Invalid request.');
+            redirect('batches/' . $id);
+        }
+        $batch = $this->batches->find($id);
+        if ($batch === null) {
+            flash('error', 'Upload group not found.');
+            redirect('batches');
+        }
+        $text = trim((string) ($_POST['instructor_name'] ?? ''));
+        $text = $text !== '' ? mb_substr($text, 0, 255) : null;
+        $organizerIds = $this->filterOrganizerIds($_POST['organizer_ids'] ?? []);
+        $schedules = $this->schedules->all(['batch_id' => $id]);
+        $oldIds = [];
+        foreach ($schedules as $s) {
+            foreach ($this->schedules->organizerUserIds((int) $s['schedule_id']) as $uid) {
+                $oldIds[$uid] = true;
+            }
+        }
+        $this->db->begin();
+        try {
+            $this->batches->update($id, ['instructor_name' => $text]);
+            foreach ($schedules as $s) {
+                $this->schedules->setOrganizer((int) $s['schedule_id'], $text, $organizerIds);
+            }
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollback();
+            flash('error', 'Could not update the group: ' . $e->getMessage());
+            redirect('batches/' . $id);
+        }
+        // Tell only the accounts that were newly added as organizers —
+        // re-saving the same accounts does not spam them again.
+        $added = array_values(array_diff($organizerIds, array_keys($oldIds)));
+        if ($added) {
+            $this->notif->notifyMany(
+                $added,
+                'batch_organizer_changed',
+                'You are now an organizer of ' . count($schedules) . ' schedule(s) in a group',
+                'The group "' . $batch['source_filename'] . '" now lists you as an organizer'
+                    . ($text ? ' for instructor ' . $text : '') . '.',
+                'batches/' . $id
+            );
+        }
+        flash('success', 'Group updated — the instructor name and organizer accounts now apply to all ' . count($schedules) . ' schedule(s) in this group.');
+        redirect('batches/' . $id);
+    }
+
+    // Keep only ids of accounts that can actually be organizers (same
+    // rule as the single schedule form): a forged id for a plain student
+    // or a made-up user is dropped.
+    private function filterOrganizerIds(mixed $ids): array
+    {
+        if (!is_array($ids)) {
+            return [];
+        }
+        $allowed = array_map(fn ($u) => (int) $u['user_id'], $this->users->bookable());
+        return array_values(array_unique(array_filter(
+            array_map('intval', $ids),
+            fn ($v) => $v > 0 && in_array($v, $allowed, true)
+        )));
     }
 
     // Confirm every unconfirmed schedule in the group at once (admin

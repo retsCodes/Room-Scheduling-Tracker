@@ -94,10 +94,27 @@ final class RoomController
             $grouped[$key]['cards'][] = $card;
             $total++;
         }
+        // The list is filtered in memory above, so the page is sliced
+        // here rather than in SQL.
+        $pg = pagination($total, 20);
+        $flat = [];
+        foreach ($grouped as $g) {
+            foreach ($g['cards'] as $card) {
+                $flat[] = ['map' => $g['map'], 'card' => $card];
+            }
+        }
+        $flat = array_slice($flat, $pg['offset'], $pg['perPage']);
+        $grouped = [];
+        foreach ($flat as $item) {
+            $key = (int) $item['map']['map_id'];
+            $grouped[$key]['map'] = $item['map'];
+            $grouped[$key]['cards'][] = $item['card'];
+        }
         view('rooms/index', [
             'title' => 'All Rooms',
             'grouped' => $grouped,
             'total' => $total,
+            'pagination' => $pg,
             'maps' => $this->maps->all(true),
             'week' => $week,
             'week_start' => $weekStart,

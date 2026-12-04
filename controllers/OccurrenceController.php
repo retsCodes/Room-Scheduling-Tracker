@@ -24,10 +24,12 @@ final class OccurrenceController
         $roomId = isset($_GET['room_id']) && $_GET['room_id'] !== '' ? (int) $_GET['room_id'] : null;
         if ($from !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = '';
         if ($to !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) $to = '';
+        $pg = pagination($this->occurrences->countForDateRange($from, $to, $roomId), 20);
         view('occurrences/index', [
             'title' => 'Schedule History',
-            'occurrences' => $this->occurrences->forDateRange($from, $to, $roomId),
+            'occurrences' => $this->occurrences->forDateRange($from, $to, $roomId, $pg['perPage'], $pg['offset']),
             'from' => $from, 'to' => $to, 'room_id' => $roomId,
+            'pagination' => $pg,
         ]);
     }
 

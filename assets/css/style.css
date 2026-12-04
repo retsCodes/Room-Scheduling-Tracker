@@ -85,6 +85,12 @@ code { background: var(--blue-50); padding: .1em .35em; border-radius: 6px; font
 .notif-title { display: block; font-weight: 700; }
 .notif-body { display: block; color: var(--muted); font-size: .92rem; margin-top: .2rem; white-space: pre-line; }
 .notif-time { display: block; font-size: .82rem; margin-top: .3rem; }
+.pagination { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; margin: 1rem 0 .25rem; }
+.page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 2.1rem; height: 2.1rem; padding: 0 .55rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); font-size: .9rem; text-decoration: none; }
+a.page-link:hover { background: var(--blue-50); border-color: var(--blue-100); text-decoration: none; }
+.page-current { background: var(--blue-600); border-color: var(--blue-600); color: #fff; font-weight: 700; }
+.page-disabled { color: var(--muted); background: #f8fafc; }
+.page-ellipsis { color: var(--muted); padding: 0 .15rem; }
 .web-header .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); font-weight: 800; font-size: 1.02rem; letter-spacing: .01em; white-space: nowrap; }
 .web-header .brand:hover { text-decoration: none; }
 .web-header .brand-mark { border-radius: 12px; }

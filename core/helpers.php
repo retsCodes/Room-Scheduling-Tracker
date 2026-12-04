@@ -163,3 +163,68 @@ function role_label(string $role): string
         'student_mayor' => 'Student Mayor',
     ][$role] ?? ucfirst(str_replace('_', ' ', $role));
 }
+
+// Pagination for the list pages (round 40). Reads the page from $_GET,
+// clamps it to the available range, and returns everything a list
+// controller and its view need. $perPage is the page size, $param lets a
+// page carry two paginated lists (the admin dashboard does).
+function pagination(int $total, int $perPage = 20, string $param = 'page'): array
+{
+    $perPage = max(1, $perPage);
+    $totalPages = max(1, (int) ceil($total / $perPage));
+    $page = (int) ($_GET[$param] ?? 1);
+    $page = max(1, min($page, $totalPages));
+    return [
+        'page' => $page,
+        'perPage' => $perPage,
+        'offset' => ($page - 1) * $perPage,
+        'totalPages' => $totalPages,
+        'total' => $total,
+        'param' => $param,
+    ];
+}
+
+// Prev / page numbers / Next for a pagination() result. Keeps the current
+// query string (list filters) and only swaps the page number, so a
+// filtered list stays filtered across pages. Returns '' for one page.
+function pagination_links(array $p): string
+{
+    if (($p['totalPages'] ?? 1) <= 1) {
+        return '';
+    }
+    $param = $p['param'] ?? 'page';
+    $page = (int) $p['page'];
+    $totalPages = (int) $p['totalPages'];
+    $href = function (int $n) use ($param): string {
+        $q = $_GET;
+        $q[$param] = $n;
+        return '?' . http_build_query($q);
+    };
+    $html = '<nav class="pagination" aria-label="Pages">';
+    $html .= $page > 1
+        ? '<a class="page-link" href="' . e($href($page - 1)) . '">← Prev</a>'
+        : '<span class="page-link page-disabled">← Prev</span>';
+    // Window: first page, last page, and the current page ±2, with
+    // ellipses where pages are skipped.
+    $shown = [];
+    foreach ([1, 2, $page - 2, $page - 1, $page, $page + 1, $page + 2, $totalPages - 1, $totalPages] as $n) {
+        if ($n >= 1 && $n <= $totalPages) {
+            $shown[$n] = true;
+        }
+    }
+    $prev = 0;
+    foreach (array_keys($shown) as $n) {
+        if ($prev !== 0 && $n > $prev + 1) {
+            $html .= '<span class="page-ellipsis">…</span>';
+        }
+        $html .= $n === $page
+            ? '<span class="page-link page-current">' . $n . '</span>'
+            : '<a class="page-link" href="' . e($href($n)) . '">' . $n . '</a>';
+        $prev = $n;
+    }
+    $html .= $page < $totalPages
+        ? '<a class="page-link" href="' . e($href($page + 1)) . '">Next →</a>'
+        : '<span class="page-link page-disabled">Next →</span>';
+    $html .= '</nav>';
+    return $html;
+}

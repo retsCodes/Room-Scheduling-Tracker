@@ -115,7 +115,7 @@ $availability = new AvailabilityService($occurrences, $rooms);
 $notif       = new NotificationService($db);
 
 $auth        = new AuthController($users);
-$adminCtl    = new AdminController($users, $rooms, $maps, $schedules, $occurrences, $availability);
+$adminCtl    = new AdminController($users, $rooms, $maps, $schedules, $occurrences, $availability, $batches);
 $dashboard   = new DashboardController($db, $occurrences, $schedules, $rooms, $maps, $availability);
 $mapCtl      = new MapController($maps, $rooms, $occurrences);
 $roomCtl     = new RoomController($rooms, $maps, $occurrences);
@@ -242,6 +242,10 @@ try {
         $scheduleCtl->create();
     } elseif ($path === 'calendar' && !$isPost) {
         $scheduleCtl->calendar();
+    } elseif ($path === 'schedules/confirm-all' && $isPost) {
+        // Before the schedules/{id} routes: 'confirm-all' would otherwise
+        // match {id} and resolve to schedule 0.
+        $scheduleCtl->confirmAll();
     } elseif (($p = $match($segments, 'schedules/{id}')) && !$isPost) {
         $scheduleCtl->show((int) $p['id']);
     } elseif (($p = $match($segments, 'schedules/{id}')) && $isPost) {
@@ -280,6 +284,10 @@ try {
         $bulkCtl->retrySkipped((int) $p['id']);
     } elseif (($p = $match($segments, 'batches/{id}/confirm-all')) && $isPost) {
         $bulkCtl->confirmAll((int) $p['id']);
+    } elseif (($p = $match($segments, 'batches/{id}/edit')) && !$isPost) {
+        $bulkCtl->edit((int) $p['id']);
+    } elseif (($p = $match($segments, 'batches/{id}')) && $isPost) {
+        $bulkCtl->update((int) $p['id']);
     } elseif ($path === 'occurrences' && !$isPost) {
         $occCtl->index();
     } elseif (($p = $match($segments, 'occurrences/{id}/status')) && $isPost) {

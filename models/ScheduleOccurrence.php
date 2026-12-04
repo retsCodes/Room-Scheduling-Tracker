@@ -26,7 +26,7 @@ final class ScheduleOccurrence
     }
 
     
-    public function forDateRange(string $from, string $to, ?int $roomId = null): array
+    public function forDateRange(string $from, string $to, ?int $roomId = null, int $limit = 0, int $offset = 0): array
     {
         if ($from === '') $from = '0000-01-01';
         if ($to === '') $to = '9999-12-31';
@@ -43,8 +43,34 @@ final class ScheduleOccurrence
             $sql .= ' AND o.room_id = ?';
             $params[] = $roomId;
         }
-        $rows = $this->db->all($sql . ' ORDER BY o.occurrence_date, o.start_time, r.room_name', $params);
+        $sql .= ' ORDER BY o.occurrence_date, o.start_time, r.room_name';
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . max(0, (int) $offset);
+        }
+        $rows = $this->db->all($sql, $params);
         return Schedule::attachDisplayOrganizers($this->db, $rows);
+    }
+
+    // How many occurrences match forDateRange()'s filters — the
+    // paginated total for Schedule History.
+    public function countForDateRange(string $from, string $to, ?int $roomId = null): int
+    {
+        if ($from === '') $from = '0000-01-01';
+        if ($to === '') $to = '9999-12-31';
+        $sql = 'SELECT COUNT(*) AS n
+                FROM tblScheduleOccurrences o
+                JOIN tblSchedules s ON s.schedule_id = o.schedule_id
+                JOIN tblRooms r ON r.room_id = o.room_id
+                JOIN tblMaps m ON m.map_id = r.map_id
+                JOIN tblUsers u ON u.user_id = s.organizer_id
+                WHERE o.occurrence_date BETWEEN ? AND ?';
+        $params = [$from, $to];
+        if ($roomId !== null) {
+            $sql .= ' AND o.room_id = ?';
+            $params[] = $roomId;
+        }
+        $row = $this->db->one($sql, $params);
+        return (int) ($row['n'] ?? 0);
     }
 
     

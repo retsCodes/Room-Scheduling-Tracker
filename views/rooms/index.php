@@ -89,4 +89,5 @@ $qs = fn(array $extra) => url('rooms?' . http_build_query(array_filter(array_mer
       </div>
     </section>
   <?php endforeach; ?>
+<?= pagination_links($pagination ?? []) ?>
 <?php endif; ?>

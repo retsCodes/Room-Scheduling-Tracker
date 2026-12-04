@@ -15,10 +15,12 @@ final class NotificationController
     public function index(): void
     {
         Auth::requireLogin();
+        $pg = pagination($this->notif->totalCount(Auth::id()), 20);
         view('notifications/index', [
             'title' => 'Notifications',
-            'notifications' => $this->notif->forUser(Auth::id(), 50),
+            'notifications' => $this->notif->forUser(Auth::id(), $pg['perPage'], $pg['offset']),
             'unread' => $this->notif->unreadCount(Auth::id()),
+            'pagination' => $pg,
         ]);
     }
 

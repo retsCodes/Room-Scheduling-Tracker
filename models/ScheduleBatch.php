@@ -30,6 +30,18 @@ final class ScheduleBatch
         return (int) $this->db->lastInsertId();
     }
 
+    // Change the group's instructor name (the text shown on the group
+    // page and the batch list). The schedules' organizer text is updated
+    // separately by Schedule::setOrganizer so the two stay in sync.
+    public function update(int $id, array $data): void
+    {
+        $text = trim((string) ($data['instructor_name'] ?? ''));
+        $this->db->run(
+            'UPDATE tblScheduleBatches SET instructor_name = ? WHERE batch_id = ?',
+            [$text !== '' ? mb_substr($text, 0, 255) : null, $id]
+        );
+    }
+
     // Rows the upload skipped, kept on the batch (migration 008) so they
     // can be retried once their rooms exist. Until the migration runs the
     // column is absent and skipped rows are simply not stored.
@@ -97,21 +109,21 @@ final class ScheduleBatch
 
     // Batches the user may see: admins see all; everyone else sees batches
     // they uploaded, or batches holding a schedule they created or organize.
-    public function allForUser(int $userId, bool $isAdmin): array
+    // Each row also carries schedule_count and unconfirmed_count (the
+    // second is what the admin dashboard's bulk section watches).
+    public function allForUser(int $userId, bool $isAdmin, int $limit = 0, int $offset = 0): array
     {
+        $select = 'SELECT b.*, u.username AS uploader_name,
+                        (SELECT COUNT(*) FROM tblSchedules s WHERE s.batch_id = b.batch_id) AS schedule_count,
+                        (SELECT COUNT(*) FROM tblSchedules s WHERE s.batch_id = b.batch_id AND s.admin_confirmed = 0) AS unconfirmed_count
+                 FROM tblScheduleBatches b JOIN tblUsers u ON u.user_id = b.uploaded_by';
+        $order = ' ORDER BY b.created_at DESC, b.batch_id DESC';
+        $page = $limit > 0 ? ' LIMIT ' . (int) $limit . ' OFFSET ' . max(0, (int) $offset) : '';
         if ($isAdmin) {
-            $rows = $this->db->all(
-                'SELECT b.*, u.username AS uploader_name,
-                        (SELECT COUNT(*) FROM tblSchedules s WHERE s.batch_id = b.batch_id) AS schedule_count
-                 FROM tblScheduleBatches b JOIN tblUsers u ON u.user_id = b.uploaded_by
-                 ORDER BY b.created_at DESC, b.batch_id DESC'
-            );
-            return $rows;
+            return $this->db->all($select . $order . $page);
         }
-        $rows = $this->db->all(
-            'SELECT b.*, u.username AS uploader_name,
-                    (SELECT COUNT(*) FROM tblSchedules s WHERE s.batch_id = b.batch_id) AS schedule_count
-             FROM tblScheduleBatches b JOIN tblUsers u ON u.user_id = b.uploaded_by
+        return $this->db->all(
+            $select . '
              WHERE b.uploaded_by = ?
                 OR EXISTS (
                     SELECT 1 FROM tblSchedules s
@@ -119,11 +131,42 @@ final class ScheduleBatch
                       AND (s.organizer_id = ?
                            OR EXISTS (SELECT 1 FROM tblScheduleOrganizers so
                                       WHERE so.schedule_id = s.schedule_id AND so.user_id = ?))
-                )
-             ORDER BY b.created_at DESC, b.batch_id DESC',
+                )' . $order . $page,
             [$userId, $userId, $userId]
         );
-        return $rows;
+    }
+
+    // How many batches allForUser() would return — the paginated total.
+    public function countForUser(int $userId, bool $isAdmin): int
+    {
+        if ($isAdmin) {
+            $row = $this->db->one('SELECT COUNT(*) AS n FROM tblScheduleBatches');
+            return (int) ($row['n'] ?? 0);
+        }
+        $row = $this->db->one(
+            'SELECT COUNT(*) AS n FROM tblScheduleBatches b
+             WHERE b.uploaded_by = ?
+                OR EXISTS (
+                    SELECT 1 FROM tblSchedules s
+                    WHERE s.batch_id = b.batch_id
+                      AND (s.organizer_id = ?
+                           OR EXISTS (SELECT 1 FROM tblScheduleOrganizers so
+                                      WHERE so.schedule_id = s.schedule_id AND so.user_id = ?))
+                )',
+            [$userId, $userId, $userId]
+        );
+        return (int) ($row['n'] ?? 0);
+    }
+
+    // How many upload groups still have at least one unconfirmed
+    // schedule — the admin dashboard's "bulk groups waiting" stat.
+    public function countAwaiting(): int
+    {
+        $row = $this->db->one(
+            'SELECT COUNT(*) AS n FROM tblScheduleBatches b
+             WHERE EXISTS (SELECT 1 FROM tblSchedules s WHERE s.batch_id = b.batch_id AND s.admin_confirmed = 0)'
+        );
+        return (int) ($row['n'] ?? 0);
     }
 
     public function countSchedules(int $id): int

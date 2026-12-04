@@ -60,12 +60,14 @@ final class ScheduleController
             'section' => trim((string) ($_GET['section'] ?? '')),
         ];
         $filters = array_filter($filters, fn ($v) => $v !== '' && $v !== null);
+        $pg = pagination($this->schedules->countAll($filters), 20);
         view('schedules/index', [
             'title' => 'Schedules',
-            'schedules' => $this->schedules->all($filters),
+            'schedules' => $this->schedules->all($filters, $pg['perPage'], $pg['offset']),
             'rooms' => $this->rooms->all(),
             'sections' => $this->schedules->distinctSections(),
             'filters' => $filters,
+            'pagination' => $pg,
         ]);
     }
 
@@ -275,6 +277,22 @@ final class ScheduleController
     }
 
     
+    // Confirm every schedule that is still waiting (admin only) — the
+    // admin dashboard's "Confirm all" button for the awaiting list.
+    public function confirmAll(): void
+    {
+        Auth::requireAdmin();
+        if (!is_post() || !verify_csrf()) {
+            flash('error', 'Invalid request.');
+            redirect('admin');
+        }
+        $n = $this->schedules->confirmAllUnconfirmed();
+        flash('success', $n > 0
+            ? 'Confirmed ' . $n . ' schedule(s).'
+            : 'Nothing was waiting — every active schedule is already confirmed.');
+        redirect('admin');
+    }
+
     public function confirm(int $id): void
     {
         Auth::requireAdmin();

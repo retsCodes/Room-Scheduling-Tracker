@@ -129,18 +129,32 @@ final class NotificationService
         return (int) ($row['n'] ?? 0);
     }
 
-    public function forUser(int $userId, int $limit = 50): array
+    public function forUser(int $userId, int $limit = 50, int $offset = 0): array
     {
         if (!$this->hasTable()) {
             return [];
         }
-        // The limit is interpolated, not bound: native prepares (this app
-        // disables emulated prepares) do not allow a placeholder in LIMIT.
+        // The limit/offset are interpolated, not bound: native prepares
+        // (this app disables emulated prepares) do not allow a placeholder
+        // in LIMIT.
         $limit = max(1, $limit);
+        $offset = max(0, $offset);
         return $this->db->all(
-            'SELECT * FROM tblNotifications WHERE user_id = ? ORDER BY created_at DESC, notification_id DESC LIMIT ' . $limit,
+            'SELECT * FROM tblNotifications WHERE user_id = ? ORDER BY created_at DESC, notification_id DESC LIMIT ' . $limit . ' OFFSET ' . $offset,
             [$userId]
         );
+    }
+
+    public function totalCount(int $userId): int
+    {
+        if (!$this->hasTable()) {
+            return 0;
+        }
+        $row = $this->db->one(
+            'SELECT COUNT(*) AS n FROM tblNotifications WHERE user_id = ?',
+            [$userId]
+        );
+        return (int) ($row['n'] ?? 0);
     }
 
     public function findForUser(int $userId, int $id): ?array

@@ -14,7 +14,8 @@ final class UserController
     public function index(): void
     {
         Auth::requireAdmin();
-        view('users/index', ['title' => 'Users', 'users' => $this->users->all(), 'layout' => 'admin']);
+        $pg = pagination($this->users->countAll(), 20);
+        view('users/index', ['title' => 'Users', 'users' => $this->users->all($pg['perPage'], $pg['offset']), 'layout' => 'admin', 'pagination' => $pg]);
     }
 
     public function show(int $id): void

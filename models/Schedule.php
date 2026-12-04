@@ -267,7 +267,7 @@ final class Schedule
     }
 
     
-    public function all(array $filters = []): array
+    public function all(array $filters = [], int $limit = 0, int $offset = 0): array
     {
         $lastDate = self::lastDateExpr();
         $today = date('Y-m-d');
@@ -278,6 +278,44 @@ final class Schedule
                 JOIN tblMaps m ON m.map_id = r.map_id
                 JOIN tblUsers u ON u.user_id = s.organizer_id';
         $params = [$today];
+        $where = $this->filterWhere($filters, $params, $today, $lastDate);
+        if ($where) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $sql .= ' ORDER BY s.start_date DESC, s.start_time';
+        if ($limit > 0) {
+            $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . max(0, (int) $offset);
+        }
+        $rows = $this->db->all($sql, $params);
+        foreach ($rows as &$row) {
+            $row['days'] = $this->days((int) $row['schedule_id']);
+        }
+        return self::attachDisplayOrganizers($this->db, $rows);
+    }
+
+    // How many schedules match all()'s filters — the paginated total.
+    public function countAll(array $filters = []): int
+    {
+        $lastDate = self::lastDateExpr();
+        $today = date('Y-m-d');
+        $params = [];
+        $where = $this->filterWhere($filters, $params, $today, $lastDate);
+        $sql = 'SELECT COUNT(*) AS n
+                FROM tblSchedules s
+                JOIN tblRooms r ON r.room_id = s.room_id
+                JOIN tblMaps m ON m.map_id = r.map_id
+                JOIN tblUsers u ON u.user_id = s.organizer_id';
+        if ($where) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $row = $this->db->one($sql, $params);
+        return (int) ($row['n'] ?? 0);
+    }
+
+    // The WHERE clause + bound params for all()'s filters, shared with
+    // countAll() so the paginated total matches the listed rows.
+    private function filterWhere(array $filters, array &$params, string $today, string $lastDate): array
+    {
         $where = [];
         if (!empty($filters['room_id'])) {
             $where[] = 's.room_id = ?';
@@ -314,14 +352,45 @@ final class Schedule
             $where[] = 's.batch_id = ?';
             $params[] = (int) $filters['batch_id'];
         }
-        if ($where) {
-            $sql .= ' WHERE ' . implode(' AND ', $where);
-        }
-        $rows = $this->db->all($sql . ' ORDER BY s.start_date DESC, s.start_time', $params);
+        return $where;
+    }
+
+    // Newest schedules first, for the admin dashboard's "recently added"
+    // list.
+    public function recentlyCreated(int $limit = 5): array
+    {
+        $lastDate = self::lastDateExpr();
+        $today = date('Y-m-d');
+        $rows = $this->db->all(
+            'SELECT s.*, r.room_name, m.map_name, u.username AS organizer_name,
+                    CASE WHEN ' . $lastDate . ' IS NOT NULL AND ' . $lastDate . ' < ? THEN 1 ELSE 0 END AS is_finished
+             FROM tblSchedules s
+             JOIN tblRooms r ON r.room_id = s.room_id
+             JOIN tblMaps m ON m.map_id = r.map_id
+             JOIN tblUsers u ON u.user_id = s.organizer_id
+             ORDER BY s.created_at DESC, s.schedule_id DESC LIMIT ' . max(1, (int) $limit),
+            [$today]
+        );
         foreach ($rows as &$row) {
             $row['days'] = $this->days((int) $row['schedule_id']);
         }
         return self::attachDisplayOrganizers($this->db, $rows);
+    }
+
+    // Confirm every schedule that is still waiting (same set as the
+    // 'unconfirmed' filter). Returns how many were confirmed. The date
+    // expression is written without the s. alias: this is an UPDATE, not
+    // a SELECT from an aliased table, so s.end_date would be invalid.
+    public function confirmAllUnconfirmed(): int
+    {
+        $lastDate = "COALESCE(end_date, CASE WHEN recurrence_type = 'one_time' THEN start_date END)";
+        $today = date('Y-m-d');
+        return $this->db->run(
+            "UPDATE tblSchedules SET admin_confirmed = 1
+             WHERE admin_confirmed = 0 AND schedule_status = 'active'
+               AND ($lastDate IS NULL OR $lastDate >= ?)",
+            [$today]
+        );
     }
 
     // Schedules this user handles: they created it (organizer_id) or are a
@@ -454,6 +523,23 @@ final class Schedule
             'UPDATE tblSchedules SET schedule_status = ? WHERE schedule_id = ?',
             [$status, $id]
         );
+    }
+
+    // Change who organizes a schedule: the display text name and the
+    // listed organizer accounts — the same two fields the single schedule
+    // form edits, here used by the bulk group's Edit page to apply them
+    // to every schedule in the group at once. The creator (organizer_id)
+    // is left alone, exactly like the single form. Degrades gracefully
+    // until migration 006 runs (nothing to update yet).
+    public function setOrganizer(int $id, ?string $organizerText, array $organizerIds): void
+    {
+        if ($this->hasOrganizerTextColumn()) {
+            $this->db->run(
+                'UPDATE tblSchedules SET organizer_text = ? WHERE schedule_id = ?',
+                [self::normalizeOrganizerText($organizerText), $id]
+            );
+        }
+        $this->syncOrganizers($id, $organizerIds);
     }
 
     public function setConfirmed(int $id, bool $confirmed): void
