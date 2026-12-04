@@ -1,0 +1,236 @@
+{
+    "map": {
+        "map_id": 1,
+        "map_name": "Main Building - Floor 1",
+        "floor_number": 1,
+        "map_width": "1200.00",
+        "map_height": "800.00",
+        "background_image": null,
+        "map_status": "active",
+        "created_at": "2026-11-10 13:57:49",
+        "updated_at": "2026-12-04 14:46:47",
+        "decorations": "[]"
+    },
+    "rooms": [
+        {
+            "room_id": 212,
+            "map_id": 1,
+            "room_name": "GROUND",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 280,
+                "type": "rectangle",
+                "width": 630,
+                "x": 450,
+                "y": 470
+            },
+            "room_description": "Common area",
+            "room_status": "unavailable",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 101,
+            "map_id": 1,
+            "room_name": "ROOM 101",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 30,
+                "y": 25
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-10 13:57:49",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 102,
+            "map_id": 1,
+            "room_name": "ROOM 102",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 30,
+                "y": 90
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-10 13:57:49",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 103,
+            "map_id": 1,
+            "room_name": "ROOM 103",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 30,
+                "y": 155
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-10 13:57:49",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 205,
+            "map_id": 1,
+            "room_name": "ROOM 105",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 30,
+                "y": 660
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 208,
+            "map_id": 1,
+            "room_name": "ROOM 106",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 450,
+                "y": 350
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 207,
+            "map_id": 1,
+            "room_name": "ROOM 107",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 450,
+                "y": 285
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 211,
+            "map_id": 1,
+            "room_name": "ROOM 110",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 810,
+                "y": 350
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 210,
+            "map_id": 1,
+            "room_name": "ROOM 111",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 810,
+                "y": 285
+            },
+            "room_description": "Lecture room",
+            "room_status": "active",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 206,
+            "map_id": 1,
+            "room_name": "SLAB 1",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 450,
+                "y": 220
+            },
+            "room_description": "Laboratory",
+            "room_status": "active",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        },
+        {
+            "room_id": 209,
+            "map_id": 1,
+            "room_name": "SLAB 3",
+            "shape_type": "rectangle",
+            "shape_data": {
+                "height": 65,
+                "type": "rectangle",
+                "width": 270,
+                "x": 810,
+                "y": 220
+            },
+            "room_description": "Laboratory",
+            "room_status": "active",
+            "created_at": "2026-11-23 14:39:46",
+            "updated_at": "2026-11-23 14:39:46",
+            "room_image": null,
+            "map_name": "Main Building - Floor 1",
+            "floor_number": 1
+        }
+    ]
+}

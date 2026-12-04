@@ -1,59 +1,68 @@
--- Ultimate sample data (round 40) — the same rows database/seed_sample.php creates.
+-- Ultimate sample data (rounds 40 + 43) — the same rows database/seed_sample.php creates.
 -- Import once, on a database that already has the base seed (users 1-5,
--- schedules 25-27, rooms 101-103 and 201-202). Re-importing will fail on
+-- schedules 25-27, the three floor maps with all 35 rooms). Re-importing will fail on
 -- duplicate primary keys. Each INSERT below is one statement, so it can
 -- be pasted one at a time into the Bot-Hosting query editor.
 
 -- tblUsers (9 rows)
 INSERT INTO tblUsers (user_id, username, email, password_hash, profile_img, role, section, org_name, phone_number) VALUES
-  (6, 'maria.santos', 'maria.santos@aclc.edu.ph', '$2y$10$7H2YxdQmT98Kjoo1H3IFRuLgnt8xce.axUHaoswtc8MN8T2wrY5kO', NULL, 'teacher', NULL, NULL, '09171234501'),
-  (7, 'jose.reyes', 'jose.reyes@aclc.edu.ph', '$2y$10$T9O02toau0SejLvQTeUTRer5VT0s.KYxTQk9cRB8s8plO7fQfYj9K', NULL, 'teacher', NULL, NULL, '09171234502'),
-  (8, 'katrina.lim', 'katrina.lim@aclc.edu.ph', '$2y$10$/wKGW9rSN72VJMmWXKj3neRd/a1Jf/HiLacV/QnPh51DZr3vVST1O', NULL, 'teacher', NULL, NULL, '09171234503'),
-  (9, 'paolo.garcia', 'paolo.garcia@aclc.edu.ph', '$2y$10$Xf.Gl4SEfIaObLVyk7LyIecCqJWUroM9vlC4XeaYzVzUNq6uImLWi', NULL, 'teacher', NULL, NULL, '09171234504'),
-  (10, 'miguel.torres', 'miguel.torres@aclc.edu.ph', '$2y$10$mpnTWM8J6xHiCakL2w16jOf5ZwaAOE0kz9RkfYo.ESdCBeD3v1BV2', NULL, 'student', 'BSIT-2A', NULL, '09171234505'),
-  (11, 'sofia.mendoza', 'sofia.mendoza@aclc.edu.ph', '$2y$10$IewDZkd82nba7thGqYXfleNewnFTXRYeyiLTx0zP9tS8FqkyAncm.', NULL, 'student', 'BSIT-1A', NULL, '09171234506'),
-  (12, 'carlo.aquino', 'carlo.aquino@aclc.edu.ph', '$2y$10$cxV3Y0VjUrEJ/wS16/QKjOXGrnlNEIiGmmvWhxv8HhquM289jkkkm', NULL, 'student_officer', 'BSIT-2A', 'Computer Science Society', '09171234507'),
-  (13, 'angela.cruz', 'angela.cruz@aclc.edu.ph', '$2y$10$USXONycq1bRL4GAMyGGn4e6l95xouh9XCGhjTm8gBK60DyMqueOgm', NULL, 'student_mayor', 'BSIT-3A', NULL, '09171234508'),
-  (14, 'ramon.villanueva', 'ramon.villanueva@aclc.edu.ph', '$2y$10$JZJwihIDGMrutjMgjUl43.O5ClXFdqqc4PlOb0HnJcIZzCE5oHg5q', NULL, 'admin', NULL, NULL, '09171234509');
+  (6, 'maria.santos', 'maria.santos@aclc.edu.ph', '$2y$10$WJXxnwZz6o4ha1iU7Bmv5.G//kXSBFGzXDNqh3RCEPPFT36B8F/zS', NULL, 'teacher', NULL, NULL, '09171234501'),
+  (7, 'jose.reyes', 'jose.reyes@aclc.edu.ph', '$2y$10$WeQWdWBKfUw.vPoxwK5N0eHvXpj2ZulzB.Zn4Vl6nwPNBN5913miy', NULL, 'teacher', NULL, NULL, '09171234502'),
+  (8, 'katrina.lim', 'katrina.lim@aclc.edu.ph', '$2y$10$dNnZyPx9H7oJlzD69FBFeuADUQUISYq0PpvSz5SWM26k4QVRgbqs2', NULL, 'teacher', NULL, NULL, '09171234503'),
+  (9, 'paolo.garcia', 'paolo.garcia@aclc.edu.ph', '$2y$10$TQ4F.gCvVk1IM2nvDoBOfexk4NQC5wFj88zfzOUNue1GnUas.vvtq', NULL, 'teacher', NULL, NULL, '09171234504'),
+  (10, 'miguel.torres', 'miguel.torres@aclc.edu.ph', '$2y$10$9OiJE.M3izxr95bHeZFQKuEW7vX3gkIF.b02qCQKED2JHs9irMUUi', NULL, 'student', 'BSIT-2A', NULL, '09171234505'),
+  (11, 'sofia.mendoza', 'sofia.mendoza@aclc.edu.ph', '$2y$10$WdULcxN/CsJCAjhwir3nse36AqqRr2tWdvlVlfKs4cFHaWoIKE52W', NULL, 'student', 'BSIT-1A', NULL, '09171234506'),
+  (12, 'carlo.aquino', 'carlo.aquino@aclc.edu.ph', '$2y$10$1F6iYC33RqKMJVHSymIOyuNynxA04/.IFX/4xyceKqX.lgi36pHKG', NULL, 'student_officer', 'BSIT-2A', 'Computer Science Society', '09171234507'),
+  (13, 'angela.cruz', 'angela.cruz@aclc.edu.ph', '$2y$10$6D.IwKN4SsiiCxaUQakcv.VxaELDh1Uov/iDlKaj68Yefdgm/h2iK', NULL, 'student_mayor', 'BSIT-3A', NULL, '09171234508'),
+  (14, 'ramon.villanueva', 'ramon.villanueva@aclc.edu.ph', '$2y$10$DepwTXCcAg4pHlnKtd6gj.xC1ms5fW9xzNcXCacxzSXinfwgsuwnq', NULL, 'admin', NULL, NULL, '09171234509');
 
--- tblScheduleBatches (3 rows)
+-- tblScheduleBatches (5 rows)
 INSERT INTO tblScheduleBatches (batch_id, uploaded_by, source_filename, instructor_name, skipped_json, created_at) VALUES
   (1, 1, 'ABANILLA-loading-26271-v1.xlsx', 'MS. ABANILLA', NULL, '2026-12-02 13:00:00'),
   (2, 7, 'REYES-loading-26271-v1.xlsx', 'jose.reyes', NULL, '2026-12-03 14:00:00'),
-  (3, 1, 'LIM-loading-26271-v1.xlsx', 'MS. LIM', '[{"kind":"missing_room","title":"IT6209 - Mobile App Development","subject_code":"IT6209","section":"BSIT-2A","section_note":null,"days":[5],"days_label":"Fri","start_time":"13:00","end_time":"14:30","room_name":"SLAB 2","reason":"Room ''SLAB 2'' does not exist in the system \u2014 import its floor map or create the room first.","source":"Fri 13:00\u201314:30 \u00b7 IT6209 - SLAB 2"}]', '2026-12-04 09:00:00');
+  (3, 1, 'LIM-loading-26271-v1.xlsx', 'MS. LIM', '[{"kind":"missing_room","title":"IT6209 - Mobile App Development","subject_code":"IT6209","section":"BSIT-2A","section_note":null,"days":[5],"days_label":"Fri","start_time":"13:00","end_time":"14:30","room_name":"SLAB 2","reason":"Room ''SLAB 2'' does not exist in the system \u2014 import its floor map or create the room first.","source":"Fri 13:00\u201314:30 \u00b7 IT6209 - SLAB 2"}]', '2026-12-04 09:00:00'),
+  (4, 9, 'GARCIA-loading-26272-v1.xlsx', 'paolo.garcia', NULL, '2026-12-04 15:00:00'),
+  (5, 1, 'SANTOS-loading-26272-v1.xlsx', 'MS. SANTOS', NULL, '2026-12-04 16:00:00');
 
--- tblSchedules (28 rows)
+-- tblSchedules (35 rows)
 INSERT INTO tblSchedules (schedule_id, organizer_id, organizer_text, batch_id, room_id, schedule_title, schedule_description, section, recurrence_type, start_date, end_date, start_time, end_time, schedule_status, admin_confirmed, created_at, updated_at) VALUES
-  (28, 6, NULL, NULL, 101, 'Faculty Orientation', 'Orientation for new IT faculty.', NULL, 'one_time', '2026-12-04', NULL, '10:00', '11:30', 'active', 1, '2026-12-01 09:00:00', '2026-12-04 07:39:17'),
-  (29, 12, NULL, NULL, 202, 'CSS Planning Session', 'Computer Science Society plans the Christmas outreach.', NULL, 'one_time', '2026-12-04', NULL, '14:00', '15:30', 'active', 1, '2026-12-01 10:00:00', '2026-12-04 07:39:17'),
-  (30, 6, NULL, NULL, 102, 'IT6201 - Data Communications 1', 'Data communications fundamentals.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '08:00', '09:30', 'active', 1, '2026-12-01 11:00:00', '2026-12-04 07:39:17'),
-  (31, 7, NULL, NULL, 103, 'CS6301 - Logic Design & Digital Circuits', 'Logic gates, circuits and digital design.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '11:30', 'active', 1, '2026-12-01 12:00:00', '2026-12-04 07:39:17'),
-  (32, 8, 'MS. LIM', NULL, 101, 'IT6200 - Introduction to HCI', 'Human-computer interaction basics.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'active', 1, '2026-12-02 09:00:00', '2026-12-04 07:39:17'),
-  (33, 9, NULL, NULL, 201, 'ITE6101 - Computer Fundamentals', 'Computer fundamentals for first years.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '07:30', '09:00', 'active', 0, '2026-12-02 10:00:00', '2026-12-04 07:39:17'),
-  (34, 6, NULL, NULL, 202, 'CS6206 - Principles of Operating Systems', 'Operating system concepts and processes.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '16:30', 'active', 0, '2026-12-02 11:00:00', '2026-12-04 07:39:17'),
-  (35, 7, NULL, NULL, 101, 'IT6398 - Capstone Project 1', 'Capstone supervision and consultations.', 'BSIT-4A', 'weekly', '2026-12-07', '2027-01-29', '09:00', '12:00', 'active', 1, '2026-12-03 09:00:00', '2026-12-04 07:39:17'),
-  (36, 8, NULL, NULL, 103, 'Programming 2 - Laboratory', 'Hands-on programming laboratory.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '17:00', 'active', 1, '2026-12-03 10:00:00', '2026-12-04 07:39:17'),
-  (37, 14, NULL, NULL, 201, 'Faculty Meeting', 'Monthly IT faculty meeting.', NULL, 'monthly', '2026-12-11', '2027-01-29', '16:00', '17:00', 'active', 1, '2026-12-03 11:00:00', '2026-12-04 07:39:17'),
-  (38, 9, NULL, NULL, 103, 'Python Bootcamp', 'Five-day Python crash course.', NULL, 'daily', '2026-12-14', '2026-12-18', '09:00', '12:00', 'active', 1, '2026-12-03 12:00:00', '2026-12-04 07:39:17'),
-  (39, 13, NULL, NULL, 202, 'Student Council Assembly', 'End-of-term student council assembly.', NULL, 'one_time', '2026-12-18', NULL, '14:00', '16:00', 'active', 1, '2026-12-04 09:00:00', '2026-12-04 07:39:17'),
-  (40, 6, NULL, NULL, 101, 'Midterm Examinations - Programming 1', 'Midterm exam, BSIT-1A.', 'BSIT-1A', 'one_time', '2027-01-12', NULL, '08:00', '11:00', 'active', 1, '2026-12-04 10:00:00', '2026-12-04 07:39:17'),
-  (41, 7, NULL, NULL, 102, 'Final Examinations - Database Systems', 'Final exam, BSIT-2A.', 'BSIT-2A', 'one_time', '2027-01-26', NULL, '08:00', '11:00', 'active', 1, '2026-12-04 11:00:00', '2026-12-04 07:39:17'),
-  (42, 13, NULL, NULL, 201, 'Christmas Party - IT Department', 'IT department Christmas party.', NULL, 'one_time', '2026-12-19', NULL, '18:00', '21:00', 'active', 1, '2026-12-04 12:00:00', '2026-12-04 07:39:17'),
-  (43, 9, NULL, NULL, 202, 'Thesis Defense - Batch 2026', 'Thesis defense panel for Batch 2026.', NULL, 'one_time', '2027-01-15', NULL, '09:00', '12:00', 'active', 0, '2026-12-04 13:00:00', '2026-12-04 07:39:17'),
-  (44, 7, NULL, NULL, 101, 'Old - IT Week 2025', 'Last year''s IT Week, kept for the record.', NULL, 'one_time', '2026-11-20', NULL, '09:00', '12:00', 'archived', 1, '2026-12-04 14:00:00', '2026-12-04 07:39:17'),
-  (45, 8, NULL, NULL, 102, 'IT6205 - Web Development', 'Cancelled — the instructor went on leave.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'cancelled', 1, '2026-12-02 12:00:00', '2026-12-04 07:39:17'),
-  (46, 1, 'MS. ABANILLA', 1, 101, 'COMP FUND - Computer Fundamentals', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '07:30', '10:00', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 07:39:17'),
-  (47, 1, 'MS. ABANILLA', 1, 102, 'LD & DCC - Logic Design', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '12:30', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 07:39:17'),
-  (48, 1, 'MS. ABANILLA', 1, 103, 'DATA COMM 1 - Data Communications', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '07:30', '10:00', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 07:39:17'),
-  (49, 1, 'MS. ABANILLA', 1, 201, 'INTRO TO HCI - Human Computer Interaction', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '12:00', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 07:39:17'),
-  (50, 1, 'MS. ABANILLA', 1, 202, 'IT CAPSTONE PROJ 1 - Capstone Project 1', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-4A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '16:30', 'active', 0, '2026-12-02 13:00:00', '2026-12-04 07:39:17'),
-  (51, 7, NULL, 2, 101, 'IT6202 - Networking 1', 'Bulk upload from REYES-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '09:00', '10:30', 'active', 0, '2026-12-03 14:00:00', '2026-12-04 07:39:17'),
-  (52, 7, NULL, 2, 102, 'IT6203 - Operating Systems', 'Bulk upload from REYES-loading-26271-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'active', 0, '2026-12-03 14:00:00', '2026-12-04 07:39:17'),
-  (53, 7, NULL, 2, 103, 'IT6204 - Software Engineering', 'Bulk upload from REYES-loading-26271-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '12:00', 'active', 0, '2026-12-03 14:00:00', '2026-12-04 07:39:17'),
-  (54, 1, 'MS. LIM', 3, 101, 'IT6207 - Multimedia Systems', 'Bulk upload from LIM-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '11:30', 'active', 1, '2026-12-04 09:00:00', '2026-12-04 07:39:17'),
-  (55, 1, 'MS. LIM', 3, 102, 'IT6208 - E-Commerce', 'Bulk upload from LIM-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '16:30', 'active', 1, '2026-12-04 09:00:00', '2026-12-04 07:39:17');
+  (28, 6, NULL, NULL, 101, 'Faculty Orientation', 'Orientation for new IT faculty.', NULL, 'one_time', '2026-12-04', NULL, '10:00', '11:30', 'active', 1, '2026-12-01 09:00:00', '2026-12-04 08:42:14'),
+  (29, 12, NULL, NULL, 202, 'CSS Planning Session', 'Computer Science Society plans the Christmas outreach.', NULL, 'one_time', '2026-12-04', NULL, '14:00', '15:30', 'active', 1, '2026-12-01 10:00:00', '2026-12-04 08:42:14'),
+  (30, 6, NULL, NULL, 102, 'IT6201 - Data Communications 1', 'Data communications fundamentals.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '08:00', '09:30', 'active', 1, '2026-12-01 11:00:00', '2026-12-04 08:42:14'),
+  (31, 7, NULL, NULL, 103, 'CS6301 - Logic Design & Digital Circuits', 'Logic gates, circuits and digital design.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '11:30', 'active', 1, '2026-12-01 12:00:00', '2026-12-04 08:42:14'),
+  (32, 8, 'MS. LIM', NULL, 101, 'IT6200 - Introduction to HCI', 'Human-computer interaction basics.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'active', 1, '2026-12-02 09:00:00', '2026-12-04 08:42:14'),
+  (33, 9, NULL, NULL, 201, 'ITE6101 - Computer Fundamentals', 'Computer fundamentals for first years.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '07:30', '09:00', 'active', 0, '2026-12-02 10:00:00', '2026-12-04 08:42:14'),
+  (34, 6, NULL, NULL, 202, 'CS6206 - Principles of Operating Systems', 'Operating system concepts and processes.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '16:30', 'active', 0, '2026-12-02 11:00:00', '2026-12-04 08:42:14'),
+  (35, 7, NULL, NULL, 101, 'IT6398 - Capstone Project 1', 'Capstone supervision and consultations.', 'BSIT-4A', 'weekly', '2026-12-07', '2027-01-29', '09:00', '12:00', 'active', 1, '2026-12-03 09:00:00', '2026-12-04 08:42:14'),
+  (36, 8, NULL, NULL, 103, 'Programming 2 - Laboratory', 'Hands-on programming laboratory.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '17:00', 'active', 1, '2026-12-03 10:00:00', '2026-12-04 08:42:14'),
+  (37, 14, NULL, NULL, 201, 'Faculty Meeting', 'Monthly IT faculty meeting.', NULL, 'monthly', '2026-12-11', '2027-01-29', '16:00', '17:00', 'active', 1, '2026-12-03 11:00:00', '2026-12-04 08:42:14'),
+  (38, 9, NULL, NULL, 103, 'Python Bootcamp', 'Five-day Python crash course.', NULL, 'daily', '2026-12-14', '2026-12-18', '09:00', '12:00', 'active', 1, '2026-12-03 12:00:00', '2026-12-04 08:42:14'),
+  (39, 13, NULL, NULL, 202, 'Student Council Assembly', 'End-of-term student council assembly.', NULL, 'one_time', '2026-12-18', NULL, '14:00', '16:00', 'active', 1, '2026-12-04 09:00:00', '2026-12-04 08:42:14'),
+  (40, 6, NULL, NULL, 101, 'Midterm Examinations - Programming 1', 'Midterm exam, BSIT-1A.', 'BSIT-1A', 'one_time', '2027-01-12', NULL, '08:00', '11:00', 'active', 1, '2026-12-04 10:00:00', '2026-12-04 08:42:14'),
+  (41, 7, NULL, NULL, 102, 'Final Examinations - Database Systems', 'Final exam, BSIT-2A.', 'BSIT-2A', 'one_time', '2027-01-26', NULL, '08:00', '11:00', 'active', 1, '2026-12-04 11:00:00', '2026-12-04 08:42:14'),
+  (42, 13, NULL, NULL, 201, 'Christmas Party - IT Department', 'IT department Christmas party.', NULL, 'one_time', '2026-12-19', NULL, '18:00', '21:00', 'active', 1, '2026-12-04 12:00:00', '2026-12-04 08:42:14'),
+  (43, 9, NULL, NULL, 202, 'Thesis Defense - Batch 2026', 'Thesis defense panel for Batch 2026.', NULL, 'one_time', '2027-01-15', NULL, '09:00', '12:00', 'active', 0, '2026-12-04 13:00:00', '2026-12-04 08:42:14'),
+  (44, 7, NULL, NULL, 101, 'Old - IT Week 2025', 'Last year''s IT Week, kept for the record.', NULL, 'one_time', '2026-11-20', NULL, '09:00', '12:00', 'archived', 1, '2026-12-04 14:00:00', '2026-12-04 08:42:14'),
+  (45, 8, NULL, NULL, 102, 'IT6205 - Web Development', 'Cancelled — the instructor went on leave.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'cancelled', 1, '2026-12-02 12:00:00', '2026-12-04 08:42:14'),
+  (46, 1, 'MS. ABANILLA', 1, 101, 'COMP FUND - Computer Fundamentals', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '07:30', '10:00', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 08:42:15'),
+  (47, 1, 'MS. ABANILLA', 1, 102, 'LD & DCC - Logic Design', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '12:30', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 08:42:15'),
+  (48, 1, 'MS. ABANILLA', 1, 103, 'DATA COMM 1 - Data Communications', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '07:30', '10:00', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 08:42:15'),
+  (49, 1, 'MS. ABANILLA', 1, 201, 'INTRO TO HCI - Human Computer Interaction', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-1A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '12:00', 'active', 1, '2026-12-02 13:00:00', '2026-12-04 08:42:15'),
+  (50, 1, 'MS. ABANILLA', 1, 202, 'IT CAPSTONE PROJ 1 - Capstone Project 1', 'Bulk upload from ABANILLA-loading-26271-v1.xlsx.', 'BSIT-4A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '16:30', 'active', 0, '2026-12-02 13:00:00', '2026-12-04 08:42:15'),
+  (51, 7, NULL, 2, 101, 'IT6202 - Networking 1', 'Bulk upload from REYES-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '09:00', '10:30', 'active', 0, '2026-12-03 14:00:00', '2026-12-04 08:42:15'),
+  (52, 7, NULL, 2, 102, 'IT6203 - Operating Systems', 'Bulk upload from REYES-loading-26271-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'active', 0, '2026-12-03 14:00:00', '2026-12-04 08:42:15'),
+  (53, 7, NULL, 2, 103, 'IT6204 - Software Engineering', 'Bulk upload from REYES-loading-26271-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '12:00', 'active', 0, '2026-12-03 14:00:00', '2026-12-04 08:42:15'),
+  (54, 1, 'MS. LIM', 3, 101, 'IT6207 - Multimedia Systems', 'Bulk upload from LIM-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '11:30', 'active', 1, '2026-12-04 09:00:00', '2026-12-04 08:42:15'),
+  (55, 1, 'MS. LIM', 3, 102, 'IT6208 - E-Commerce', 'Bulk upload from LIM-loading-26271-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '16:30', 'active', 1, '2026-12-04 09:00:00', '2026-12-04 08:42:15'),
+  (56, 9, NULL, 4, 101, 'ITE6211 - Systems Analysis and Design', 'Bulk upload from GARCIA-loading-26272-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '08:00', '09:30', 'active', 1, '2026-12-04 15:00:00', '2026-12-04 08:42:15'),
+  (57, 9, NULL, 4, 102, 'IT6212 - Information Management', 'Bulk upload from GARCIA-loading-26272-v1.xlsx.', 'BSIT-2A', 'weekly', '2026-12-07', '2027-01-29', '09:30', '11:00', 'active', 1, '2026-12-04 15:00:00', '2026-12-04 08:42:15'),
+  (58, 9, NULL, 4, 103, 'CS6213 - Computer Networks', 'Bulk upload from GARCIA-loading-26272-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'active', 0, '2026-12-04 15:00:00', '2026-12-04 08:42:15'),
+  (59, 9, NULL, 4, 201, 'IT6214 - Mobile Computing', 'Bulk upload from GARCIA-loading-26272-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '15:00', '16:30', 'active', 0, '2026-12-04 15:00:00', '2026-12-04 08:42:15'),
+  (60, 1, 'MS. SANTOS', 5, 202, 'CS6215 - Software Engineering 2', 'Bulk upload from SANTOS-loading-26272-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '10:00', '11:30', 'active', 1, '2026-12-04 16:00:00', '2026-12-04 08:42:15'),
+  (61, 1, 'MS. SANTOS', 5, 101, 'ITE6216 - IT Project Management', 'Bulk upload from SANTOS-loading-26272-v1.xlsx.', 'BSIT-4A', 'weekly', '2026-12-07', '2027-01-29', '13:00', '14:30', 'active', 1, '2026-12-04 16:00:00', '2026-12-04 08:42:15'),
+  (62, 1, 'MS. SANTOS', 5, 103, 'IT6217 - Advanced Database Systems', 'Bulk upload from SANTOS-loading-26272-v1.xlsx.', 'BSIT-3A', 'weekly', '2026-12-07', '2027-01-29', '09:00', '12:00', 'active', 1, '2026-12-04 16:00:00', '2026-12-04 08:42:15');
 
--- tblScheduleDays (35 rows)
+-- tblScheduleDays (48 rows)
 INSERT INTO tblScheduleDays (schedule_day_id, schedule_id, day_of_week) VALUES
   (5, 30, 1),
   (6, 30, 3),
@@ -89,9 +98,22 @@ INSERT INTO tblScheduleDays (schedule_day_id, schedule_id, day_of_week) VALUES
   (36, 54, 1),
   (37, 54, 3),
   (38, 55, 2),
-  (39, 55, 4);
+  (39, 55, 4),
+  (40, 56, 1),
+  (41, 56, 4),
+  (42, 57, 2),
+  (43, 57, 5),
+  (44, 58, 1),
+  (45, 58, 3),
+  (46, 59, 2),
+  (47, 59, 4),
+  (48, 60, 1),
+  (49, 60, 3),
+  (50, 61, 2),
+  (51, 61, 4),
+  (52, 62, 5);
 
--- tblScheduleOrganizers (7 rows)
+-- tblScheduleOrganizers (10 rows)
 INSERT INTO tblScheduleOrganizers (schedule_organizer_id, schedule_id, user_id) VALUES
   (1, 30, 7),
   (2, 35, 6),
@@ -99,16 +121,19 @@ INSERT INTO tblScheduleOrganizers (schedule_organizer_id, schedule_id, user_id) 
   (4, 47, 6),
   (5, 48, 6),
   (6, 49, 6),
-  (7, 50, 6);
+  (7, 50, 6),
+  (8, 60, 6),
+  (9, 61, 6),
+  (10, 62, 6);
 
 -- tblScheduleExceptions (4 rows)
 INSERT INTO tblScheduleExceptions (exception_id, schedule_id, original_date, exception_type, new_date, new_room_id, new_start_time, new_end_time, exception_reason, created_by, created_at) VALUES
-  (2, 30, '2026-12-14', 'moved', '2026-12-15', 103, '08:00', '09:30', 'Room 102 repainting', 1, '2026-12-04 07:39:17'),
-  (3, 31, '2026-12-24', 'skipped', NULL, NULL, NULL, NULL, 'Christmas break', 1, '2026-12-04 07:39:17'),
-  (4, 32, '2026-12-16', 'modified', NULL, NULL, '14:00', '15:30', 'Guest lecturer', 1, '2026-12-04 07:39:17'),
-  (5, 35, '2027-01-09', 'moved', NULL, 201, '13:00', '16:00', 'Room 101 reserved for exams', 1, '2026-12-04 07:39:17');
+  (2, 30, '2026-12-14', 'moved', '2026-12-15', 103, '08:00', '09:30', 'Room 102 repainting', 1, '2026-12-04 08:42:14'),
+  (3, 31, '2026-12-24', 'skipped', NULL, NULL, NULL, NULL, 'Christmas break', 1, '2026-12-04 08:42:14'),
+  (4, 32, '2026-12-16', 'modified', NULL, NULL, '14:00', '15:30', 'Guest lecturer', 1, '2026-12-04 08:42:15'),
+  (5, 35, '2027-01-09', 'moved', NULL, 201, '13:00', '16:00', 'Room 101 reserved for exams', 1, '2026-12-04 08:42:15');
 
--- tblScheduleOccurrences (281 rows)
+-- tblScheduleOccurrences (385 rows)
 INSERT INTO tblScheduleOccurrences (occurrence_id, schedule_id, occurrence_date, room_id, start_time, end_time, occurrence_status) VALUES
   (6, 28, '2026-12-04', 101, '10:00', '11:30', 'scheduled'),
   (7, 29, '2026-12-04', 202, '14:00', '15:30', 'scheduled'),
@@ -392,14 +417,126 @@ INSERT INTO tblScheduleOccurrences (occurrence_id, schedule_id, occurrence_date,
   (362, 55, '2027-01-19', 102, '15:00', '16:30', 'scheduled'),
   (363, 55, '2027-01-21', 102, '15:00', '16:30', 'scheduled'),
   (364, 55, '2027-01-26', 102, '15:00', '16:30', 'scheduled'),
-  (365, 55, '2027-01-28', 102, '15:00', '16:30', 'scheduled');
+  (365, 55, '2027-01-28', 102, '15:00', '16:30', 'scheduled'),
+  (366, 56, '2026-12-07', 101, '08:00', '09:30', 'scheduled'),
+  (367, 56, '2026-12-10', 101, '08:00', '09:30', 'scheduled'),
+  (368, 56, '2026-12-14', 101, '08:00', '09:30', 'scheduled'),
+  (369, 56, '2026-12-17', 101, '08:00', '09:30', 'scheduled'),
+  (370, 56, '2026-12-21', 101, '08:00', '09:30', 'scheduled'),
+  (371, 56, '2026-12-24', 101, '08:00', '09:30', 'scheduled'),
+  (372, 56, '2026-12-28', 101, '08:00', '09:30', 'scheduled'),
+  (373, 56, '2026-12-31', 101, '08:00', '09:30', 'scheduled'),
+  (374, 56, '2027-01-04', 101, '08:00', '09:30', 'scheduled'),
+  (375, 56, '2027-01-07', 101, '08:00', '09:30', 'scheduled'),
+  (376, 56, '2027-01-11', 101, '08:00', '09:30', 'scheduled'),
+  (377, 56, '2027-01-14', 101, '08:00', '09:30', 'scheduled'),
+  (378, 56, '2027-01-18', 101, '08:00', '09:30', 'scheduled'),
+  (379, 56, '2027-01-21', 101, '08:00', '09:30', 'scheduled'),
+  (380, 56, '2027-01-25', 101, '08:00', '09:30', 'scheduled'),
+  (381, 56, '2027-01-28', 101, '08:00', '09:30', 'scheduled'),
+  (382, 57, '2026-12-08', 102, '09:30', '11:00', 'scheduled'),
+  (383, 57, '2026-12-11', 102, '09:30', '11:00', 'scheduled'),
+  (384, 57, '2026-12-15', 102, '09:30', '11:00', 'scheduled');
+INSERT INTO tblScheduleOccurrences (occurrence_id, schedule_id, occurrence_date, room_id, start_time, end_time, occurrence_status) VALUES
+  (385, 57, '2026-12-18', 102, '09:30', '11:00', 'scheduled'),
+  (386, 57, '2026-12-22', 102, '09:30', '11:00', 'scheduled'),
+  (387, 57, '2026-12-25', 102, '09:30', '11:00', 'scheduled'),
+  (388, 57, '2026-12-29', 102, '09:30', '11:00', 'scheduled'),
+  (389, 57, '2027-01-01', 102, '09:30', '11:00', 'scheduled'),
+  (390, 57, '2027-01-05', 102, '09:30', '11:00', 'scheduled'),
+  (391, 57, '2027-01-08', 102, '09:30', '11:00', 'scheduled'),
+  (392, 57, '2027-01-12', 102, '09:30', '11:00', 'scheduled'),
+  (393, 57, '2027-01-15', 102, '09:30', '11:00', 'scheduled'),
+  (394, 57, '2027-01-19', 102, '09:30', '11:00', 'scheduled'),
+  (395, 57, '2027-01-22', 102, '09:30', '11:00', 'scheduled'),
+  (396, 57, '2027-01-26', 102, '09:30', '11:00', 'scheduled'),
+  (397, 57, '2027-01-29', 102, '09:30', '11:00', 'scheduled'),
+  (398, 58, '2026-12-07', 103, '13:00', '14:30', 'scheduled'),
+  (399, 58, '2026-12-09', 103, '13:00', '14:30', 'scheduled'),
+  (400, 58, '2026-12-14', 103, '13:00', '14:30', 'scheduled'),
+  (401, 58, '2026-12-16', 103, '13:00', '14:30', 'scheduled'),
+  (402, 58, '2026-12-21', 103, '13:00', '14:30', 'scheduled'),
+  (403, 58, '2026-12-23', 103, '13:00', '14:30', 'scheduled'),
+  (404, 58, '2026-12-28', 103, '13:00', '14:30', 'scheduled'),
+  (405, 58, '2026-12-30', 103, '13:00', '14:30', 'scheduled'),
+  (406, 58, '2027-01-04', 103, '13:00', '14:30', 'scheduled'),
+  (407, 58, '2027-01-06', 103, '13:00', '14:30', 'scheduled'),
+  (408, 58, '2027-01-11', 103, '13:00', '14:30', 'scheduled'),
+  (409, 58, '2027-01-13', 103, '13:00', '14:30', 'scheduled'),
+  (410, 58, '2027-01-18', 103, '13:00', '14:30', 'scheduled'),
+  (411, 58, '2027-01-20', 103, '13:00', '14:30', 'scheduled'),
+  (412, 58, '2027-01-25', 103, '13:00', '14:30', 'scheduled'),
+  (413, 58, '2027-01-27', 103, '13:00', '14:30', 'scheduled'),
+  (414, 59, '2026-12-08', 201, '15:00', '16:30', 'scheduled'),
+  (415, 59, '2026-12-10', 201, '15:00', '16:30', 'scheduled'),
+  (416, 59, '2026-12-15', 201, '15:00', '16:30', 'scheduled'),
+  (417, 59, '2026-12-17', 201, '15:00', '16:30', 'scheduled'),
+  (418, 59, '2026-12-22', 201, '15:00', '16:30', 'scheduled'),
+  (419, 59, '2026-12-24', 201, '15:00', '16:30', 'scheduled'),
+  (420, 59, '2026-12-29', 201, '15:00', '16:30', 'scheduled'),
+  (421, 59, '2026-12-31', 201, '15:00', '16:30', 'scheduled'),
+  (422, 59, '2027-01-05', 201, '15:00', '16:30', 'scheduled'),
+  (423, 59, '2027-01-07', 201, '15:00', '16:30', 'scheduled'),
+  (424, 59, '2027-01-12', 201, '15:00', '16:30', 'scheduled'),
+  (425, 59, '2027-01-14', 201, '15:00', '16:30', 'scheduled'),
+  (426, 59, '2027-01-19', 201, '15:00', '16:30', 'scheduled'),
+  (427, 59, '2027-01-21', 201, '15:00', '16:30', 'scheduled'),
+  (428, 59, '2027-01-26', 201, '15:00', '16:30', 'scheduled'),
+  (429, 59, '2027-01-28', 201, '15:00', '16:30', 'scheduled'),
+  (430, 60, '2026-12-07', 202, '10:00', '11:30', 'scheduled'),
+  (431, 60, '2026-12-09', 202, '10:00', '11:30', 'scheduled'),
+  (432, 60, '2026-12-14', 202, '10:00', '11:30', 'scheduled'),
+  (433, 60, '2026-12-16', 202, '10:00', '11:30', 'scheduled'),
+  (434, 60, '2026-12-21', 202, '10:00', '11:30', 'scheduled'),
+  (435, 60, '2026-12-23', 202, '10:00', '11:30', 'scheduled'),
+  (436, 60, '2026-12-28', 202, '10:00', '11:30', 'scheduled'),
+  (437, 60, '2026-12-30', 202, '10:00', '11:30', 'scheduled'),
+  (438, 60, '2027-01-04', 202, '10:00', '11:30', 'scheduled'),
+  (439, 60, '2027-01-06', 202, '10:00', '11:30', 'scheduled'),
+  (440, 60, '2027-01-11', 202, '10:00', '11:30', 'scheduled'),
+  (441, 60, '2027-01-13', 202, '10:00', '11:30', 'scheduled'),
+  (442, 60, '2027-01-18', 202, '10:00', '11:30', 'scheduled'),
+  (443, 60, '2027-01-20', 202, '10:00', '11:30', 'scheduled'),
+  (444, 60, '2027-01-25', 202, '10:00', '11:30', 'scheduled'),
+  (445, 60, '2027-01-27', 202, '10:00', '11:30', 'scheduled'),
+  (446, 61, '2026-12-08', 101, '13:00', '14:30', 'scheduled'),
+  (447, 61, '2026-12-10', 101, '13:00', '14:30', 'scheduled'),
+  (448, 61, '2026-12-15', 101, '13:00', '14:30', 'scheduled'),
+  (449, 61, '2026-12-17', 101, '13:00', '14:30', 'scheduled'),
+  (450, 61, '2026-12-22', 101, '13:00', '14:30', 'scheduled'),
+  (451, 61, '2026-12-24', 101, '13:00', '14:30', 'scheduled'),
+  (452, 61, '2026-12-29', 101, '13:00', '14:30', 'scheduled'),
+  (453, 61, '2026-12-31', 101, '13:00', '14:30', 'scheduled'),
+  (454, 61, '2027-01-05', 101, '13:00', '14:30', 'scheduled'),
+  (455, 61, '2027-01-07', 101, '13:00', '14:30', 'scheduled'),
+  (456, 61, '2027-01-12', 101, '13:00', '14:30', 'scheduled'),
+  (457, 61, '2027-01-14', 101, '13:00', '14:30', 'scheduled'),
+  (458, 61, '2027-01-19', 101, '13:00', '14:30', 'scheduled'),
+  (459, 61, '2027-01-21', 101, '13:00', '14:30', 'scheduled'),
+  (460, 61, '2027-01-26', 101, '13:00', '14:30', 'scheduled'),
+  (461, 61, '2027-01-28', 101, '13:00', '14:30', 'scheduled'),
+  (462, 62, '2026-12-11', 103, '09:00', '12:00', 'scheduled'),
+  (463, 62, '2026-12-18', 103, '09:00', '12:00', 'scheduled'),
+  (464, 62, '2026-12-25', 103, '09:00', '12:00', 'scheduled'),
+  (465, 62, '2027-01-01', 103, '09:00', '12:00', 'scheduled'),
+  (466, 62, '2027-01-08', 103, '09:00', '12:00', 'scheduled'),
+  (467, 62, '2027-01-15', 103, '09:00', '12:00', 'scheduled'),
+  (468, 62, '2027-01-22', 103, '09:00', '12:00', 'scheduled'),
+  (469, 62, '2027-01-29', 103, '09:00', '12:00', 'scheduled');
 
--- tblNotifications (6 rows)
+-- tblNotifications (13 rows)
 INSERT INTO tblNotifications (notification_id, user_id, type, title, body, link, schedule_id, is_read, created_at) VALUES
   (1, 1, 'schedule_created', 'New schedule: "Thesis Defense - Batch 2026"', 'Room 202 · Fri, Jan 15 · 9:00 AM–12:00 PM · by paolo.garcia · awaiting confirmation', 'schedules/43', 43, 0, '2026-12-04 13:00:00'),
   (2, 1, 'batch_created', '3 new schedule(s) awaiting confirmation', '3 schedule(s) from REYES-loading-26271-v1.xlsx were uploaded by jose.reyes and are waiting for an admin to confirm them.', 'batches/2', NULL, 0, '2026-12-03 14:00:00'),
   (3, 2, 'schedule_confirmed', 'Schedule confirmed: "IT Department Meeting"', 'Room 101 · Mon · 9:00 AM–10:30 AM', 'schedules/25', 25, 1, '2026-12-03 10:00:00'),
   (4, 2, 'schedule_moved', 'Schedule changed: "IT6201 - Data Communications 1"', 'Moved: Dec 14, 2026 → Dec 15, 2026 · Room 103 · 8:00 AM–9:30 AM (Room 102 repainting)', 'schedules/30', 30, 0, '2026-12-04 10:00:00'),
   (5, 6, 'schedule_confirmed', 'Schedule confirmed: "IT6201 - Data Communications 1"', 'Room 102 · Mon, Wed, Fri · 8:00 AM–9:30 AM', 'schedules/30', 30, 0, '2026-12-03 11:00:00'),
-  (6, 6, 'batch_confirmed', '5 schedule(s) confirmed', '5 schedule(s) from ABANILLA-loading-26271-v1.xlsx were confirmed by an admin.', 'batches/1', NULL, 0, '2026-12-03 12:00:00');
+  (6, 6, 'batch_confirmed', '5 schedule(s) confirmed', '5 schedule(s) from ABANILLA-loading-26271-v1.xlsx were confirmed by an admin.', 'batches/1', NULL, 0, '2026-12-03 12:00:00'),
+  (7, 1, 'batch_created', '4 new schedule(s) awaiting confirmation', '4 schedule(s) from GARCIA-loading-26272-v1.xlsx were uploaded by paolo.garcia and are waiting for an admin to confirm them.', 'batches/4', NULL, 0, '2026-12-04 15:00:00'),
+  (8, 8, 'schedule_cancelled', 'Schedule cancelled: "IT6205 - Web Development"', 'Room 102 · Tue, Thu · 1:00 PM–2:30 PM', 'schedules/45', 45, 0, '2026-12-04 11:00:00'),
+  (9, 6, 'schedule_moved', 'Schedule changed: "IT6398 - Capstone Project 1"', 'Moved: Jan 9, 2027 → Jan 9, 2027 · Room 201 · 1:00 PM–4:00 PM (Room 101 reserved for exams)', 'schedules/35', 35, 0, '2026-12-04 12:00:00'),
+  (10, 13, 'schedule_confirmed', 'Schedule confirmed: "Student Council Assembly"', 'Room 202 · Fri, Dec 18 · 2:00 PM–4:00 PM', 'schedules/39', 39, 0, '2026-12-04 14:00:00'),
+  (11, 2, 'schedule_edited', 'Schedule edited: "CS6301 - Logic Design & Digital Circuits"', 'Changed: Time: 9:00 AM–10:30 AM → 10:00 AM–11:30 AM', 'schedules/31', 31, 1, '2026-12-04 09:00:00'),
+  (12, 14, 'batch_confirmed', '3 schedule(s) confirmed', '3 schedule(s) from SANTOS-loading-26272-v1.xlsx were confirmed by an admin.', 'batches/5', NULL, 0, '2026-12-04 16:00:00'),
+  (13, 1, 'schedule_deleted', 'Schedule deleted: "Draft - Room Booking"', 'Room 103 · Tue · 2:00 PM–3:00 PM · by jdoe', 'schedules', NULL, 1, '2026-12-03 16:00:00');
 
