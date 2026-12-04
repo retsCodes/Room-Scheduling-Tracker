@@ -39,6 +39,32 @@
   </tbody>
 </table>
 <?php endif; ?>
+<?php if (!empty($batch['skipped'])): ?>
+<div class="page-head">
+  <h2><?= count($batch['skipped']) ?> skipped row(s)</h2>
+  <?php if ($canManage): ?>
+  <form method="post" action="<?= url('batches/' . (int) $batch['batch_id'] . '/retry-skipped') ?>" style="display:inline">
+    <?= csrf_field() ?>
+    <button class="btn btn-primary" type="submit">Retry skipped rows</button>
+  </form>
+  <?php endif; ?>
+</div>
+<p class="muted">These rows were skipped when the file was uploaded, usually because their room did not exist yet. Create the missing rooms first, then retry — rows whose room now exists are added to this group.</p>
+<table class="table card">
+  <thead><tr><th>Schedule</th><th class="nowrap">Days</th><th class="nowrap">Time</th><th>Room in file</th><th>Reason</th></tr></thead>
+  <tbody>
+  <?php foreach ($batch['skipped'] as $s): ?>
+    <tr>
+      <td data-label="Schedule"><?= e($s['title'] !== '' ? $s['title'] : '—') ?><?php if (!empty($s['section'])): ?> <span class="badge badge-blue"><?= e($s['section']) ?></span><?php endif; ?></td>
+      <td data-label="Days" class="nowrap"><?= e($s['days_label'] ?? '—') ?></td>
+      <td data-label="Time" class="nowrap"><?= ($s['start_time'] ?? '') !== '' ? e($s['start_time']) . '–' . e($s['end_time']) : '—' ?></td>
+      <td data-label="Room in file"><?= e($s['room_name'] !== '' ? $s['room_name'] : '—') ?></td>
+      <td data-label="Reason"><?= e($s['reason']) ?></td>
+    </tr>
+  <?php endforeach; ?>
+  </tbody>
+</table>
+<?php endif; ?>
 <?php if ($canManage): ?>
 <form method="post" action="<?= url('batches/' . (int) $batch['batch_id'] . '/delete') ?>" data-confirm="Delete this whole group and all <?= count($schedules) ?> schedule(s) in it? This cannot be undone." class="card form danger-zone">
   <?= csrf_field() ?>

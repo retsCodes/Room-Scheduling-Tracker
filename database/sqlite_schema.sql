@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS tblScheduleBatches (
   uploaded_by     INTEGER NOT NULL REFERENCES tblUsers(user_id) ON DELETE RESTRICT ON UPDATE CASCADE,
   source_filename VARCHAR(255) NOT NULL,
   instructor_name VARCHAR(255),
+  skipped_json    TEXT,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

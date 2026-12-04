@@ -72,6 +72,7 @@ final class BulkScheduleParser
             }
         }
         $grouped = [];
+        $groupedSkipped = [];
         foreach ($blocks as [$day, $block]) {
             $text = $block['text'];
             if (strtoupper(trim($text)) === 'CH') {
@@ -80,20 +81,65 @@ final class BulkScheduleParser
             $source = self::DAY_LABELS[$day] . ' ' . $block['start'] . '–' . $block['end'] . ' · ' . $text;
             $split = $this->splitSubjectRoom($text);
             if ($split === null) {
-                $skipped[] = ['source' => $source, 'reason' => 'No room in the cell (expected "SUBJECT - ROOM").'];
+                $skipped[] = [
+                    'kind' => 'no_room', 'title' => '', 'subject_code' => null,
+                    'section' => null, 'section_note' => null,
+                    'days' => [$day], 'days_label' => self::DAY_LABELS[$day],
+                    'start_time' => $block['start'], 'end_time' => $block['end'],
+                    'room_name' => '', 'source' => $source,
+                    'reason' => 'No room in the cell (expected "SUBJECT - ROOM").',
+                ];
                 continue;
             }
             [$short, $roomName] = $split;
+            // The subject is matched before the room check, so a skipped
+            // row still knows its title and section and can be retried or
+            // remapped later.
+            $subject = $this->matchSubject($short, $subjects);
+            // Times are checked before the room: a row with unreadable
+            // times cannot be fixed by making the room.
+            if ($block['start'] === null || $block['end'] === null || $block['end'] <= $block['start']) {
+                $skipped[] = [
+                    'kind' => 'bad_time',
+                    'title' => $subject !== null
+                        ? $subject['code'] . ' - ' . $subject['description']
+                        : $short,
+                    'subject_code' => $subject['code'] ?? null,
+                    'section' => $this->pickSection($subject),
+                    'section_note' => $this->sectionNote($subject),
+                    'days' => [$day], 'days_label' => self::DAY_LABELS[$day],
+                    'start_time' => $block['start'], 'end_time' => $block['end'],
+                    'room_name' => $roomName, 'source' => $source,
+                    'reason' => 'Could not read a valid start and end time.',
+                ];
+                continue;
+            }
             $room = $this->matchRoom($roomName);
             if ($room === null) {
-                $skipped[] = ['source' => $source, 'reason' => "Room '{$roomName}' does not exist in the system — import its floor map or create the room first."];
+                // Grouped like a real row (same subject, room as written
+                // and times, days unioned), so one would-be schedule is
+                // one skipped row — and one room pick fixes all its days.
+                $key = ($subject['code'] ?? self::norm($short)) . '|MISSING|' . self::normRoom($roomName) . '|' . ($block['start'] ?? '') . '|' . ($block['end'] ?? '');
+                if (!isset($groupedSkipped[$key])) {
+                    $groupedSkipped[$key] = [
+                        'kind' => 'missing_room',
+                        'title' => $subject !== null
+                            ? $subject['code'] . ' - ' . $subject['description']
+                            : $short,
+                        'short' => $short,
+                        'subject_code' => $subject['code'] ?? null,
+                        'section' => $this->pickSection($subject),
+                        'section_note' => $this->sectionNote($subject),
+                        'days' => [],
+                        'start_time' => $block['start'],
+                        'end_time' => $block['end'],
+                        'room_name' => $roomName,
+                        'reason' => "Room '{$roomName}' does not exist in the system — import its floor map or create the room first.",
+                    ];
+                }
+                $groupedSkipped[$key]['days'][] = $day;
                 continue;
             }
-            if ($block['start'] === null || $block['end'] === null || $block['end'] <= $block['start']) {
-                $skipped[] = ['source' => $source, 'reason' => 'Could not read a valid start and end time.'];
-                continue;
-            }
-            $subject = $this->matchSubject($short, $subjects);
             $key = ($subject['code'] ?? self::norm($short)) . '|' . $room['room_id'] . '|' . $block['start'] . '|' . $block['end'];
             if (!isset($grouped[$key])) {
                 $grouped[$key] = [
@@ -119,6 +165,15 @@ final class BulkScheduleParser
             $rows[] = $row;
         }
         usort($rows, fn ($a, $b) => [$a['days'][0] ?? 8, $a['start_time']] <=> [$b['days'][0] ?? 8, $b['start_time']]);
+        foreach ($groupedSkipped as $entry) {
+            $entry['days'] = array_values(array_unique($entry['days']));
+            sort($entry['days']);
+            $entry['days_label'] = implode(', ', array_map(fn ($d) => self::DAY_LABELS[$d], $entry['days']));
+            $entry['source'] = $entry['days_label'] . ' ' . $entry['start_time'] . '–' . $entry['end_time'] . ' · ' . $entry['short'] . ' - ' . $entry['room_name'];
+            unset($entry['short']);
+            $skipped[] = $entry;
+        }
+        usort($skipped, fn ($a, $b) => [$a['days'][0] ?? 8, $a['start_time'] ?? '99:99'] <=> [$b['days'][0] ?? 8, $b['start_time'] ?? '99:99']);
 
         return [
             'instructor' => $this->findInstructor($cells),
@@ -136,7 +191,7 @@ final class BulkScheduleParser
             $timeCol = null;
             $dayCols = [];
             foreach ($row as $c => $v) {
-                $norm = self::norm((string) $v);
+                $norm = rtrim(self::norm((string) $v), '.');
                 if ($norm === 'TIME' && $timeCol === null) {
                     $timeCol = $c;
                 } elseif (isset(self::DAY_NAMES[$norm]) && !isset($dayCols[self::DAY_NAMES[$norm]])) {
@@ -328,8 +383,27 @@ final class BulkScheduleParser
                 }
             }
         }
-        $pos = strrpos($text, ' - ');
-        if ($pos !== false) {
+        // Try each " - " split from the right: the tail is the room, and a
+        // subject may itself contain dashes ("COMP FUND - SLABE - 3" ->
+        // room "SLABE - 3"). The first split (from the right) whose tail
+        // names a room wins.
+        $dashPositions = [];
+        $off = 0;
+        while (($p = strpos($text, ' - ', $off)) !== false) {
+            $dashPositions[] = $p;
+            $off = $p + 3;
+        }
+        foreach (array_reverse($dashPositions) as $pos) {
+            $short = trim(substr($text, 0, $pos));
+            $room = trim(substr($text, $pos + 3));
+            if ($short !== '' && $room !== '' && $this->matchRoom($room) !== null) {
+                return [$short, $room];
+            }
+        }
+        // No split named a room: fall back to the last one, so the error
+        // message still names the room as written.
+        if (!empty($dashPositions)) {
+            $pos = end($dashPositions);
             $short = trim(substr($text, 0, $pos));
             $room = trim(substr($text, $pos + 3));
             if ($short !== '' && $room !== '') {
@@ -385,11 +459,64 @@ final class BulkScheduleParser
 
     private function matchRoom(string $name): ?array
     {
+        return self::matchRoomName($name, $this->rooms);
+    }
+
+    // Match a room name as written in a cell against the rooms in the
+    // system. Exact (ignoring a leading "Room", case and spacing) wins;
+    // otherwise a small typo ("SLABE3" for "SLAB3") is accepted when one
+    // room is clearly the closest. Shared by the parser and by the
+    // retry-skipped flow, which re-checks stored rows against the rooms
+    // that exist now.
+    public static function matchRoomName(string $name, array $rooms): ?array
+    {
         $want = self::canonicalRoom($name);
-        foreach ($this->rooms as $room) {
+        foreach ($rooms as $room) {
             if (self::canonicalRoom($room['room_name']) === $want) {
                 return $room;
             }
+        }
+        return self::fuzzyRoom($want, $rooms);
+    }
+
+    // A room name with a small typo: accept the single closest room when
+    // it is clearly closer than every other room, and the difference is
+    // small relative to the name length. Short bare numbers ("301" vs
+    // "201") are never fuzzy-matched — one digit off could be a different
+    // real room.
+    private static function fuzzyRoom(string $want, array $rooms): ?array
+    {
+        if (strlen($want) < 4) {
+            return null;
+        }
+        $best = null;
+        $bestDist = PHP_INT_MAX;
+        $second = PHP_INT_MAX;
+        foreach ($rooms as $room) {
+            $cand = self::canonicalRoom($room['room_name']);
+            // A difference that is only in the digits ("SLAB 2" vs
+            // "SLAB 3", "1301" vs "301") is a different room, not a typo.
+            if (preg_replace('/\d+/', '', $want) === preg_replace('/\d+/', '', $cand)) {
+                continue;
+            }
+            $d = levenshtein($want, $cand);
+            if ($d < 0) {
+                continue;
+            }
+            if ($d < $bestDist) {
+                $second = $bestDist;
+                $bestDist = $d;
+                $best = $room;
+            } elseif ($d < $second) {
+                $second = $d;
+            }
+        }
+        if ($best === null || $bestDist === 0) {
+            return null;
+        }
+        $len = max(strlen($want), strlen(self::canonicalRoom($best['room_name'])));
+        if ($bestDist <= 2 && $bestDist * 5 <= $len && $bestDist < $second) {
+            return $best;
         }
         return null;
     }
@@ -417,7 +544,7 @@ final class BulkScheduleParser
             foreach ($shortWords as $w) {
                 $found = false;
                 for ($j = $di; $j < count($descWords); $j++) {
-                    if (str_starts_with($descWords[$j], $w) || str_starts_with($w, $descWords[$j])) {
+                    if (str_starts_with($descWords[$j], $w) || str_starts_with($w, $descWords[$j]) || self::wordsClose($w, $descWords[$j])) {
                         $matched++;
                         $di = $j + 1;
                         $found = true;
@@ -469,6 +596,9 @@ final class BulkScheduleParser
 
     private static function norm(string $s): string
     {
+        // Non-breaking spaces (common when text is pasted into Excel) are
+        // whitespace too.
+        $s = str_replace("\u{00A0}", ' ', $s);
         return strtoupper(trim(preg_replace('/\s+/', ' ', $s) ?? ''));
     }
 
@@ -488,6 +618,19 @@ final class BulkScheduleParser
             return $m[1];
         }
         return $n;
+    }
+
+    // Two words are close enough to be the same with a typo
+    // ("FUNDAMENTALS" vs "FUNDAMENTALZ"): short words must match exactly,
+    // longer words may differ by one or two letters.
+    private static function wordsClose(string $a, string $b): bool
+    {
+        $len = max(strlen($a), strlen($b));
+        if ($len < 5) {
+            return false;
+        }
+        $d = levenshtein($a, $b);
+        return $d > 0 && $d <= ($len >= 8 ? 2 : 1);
     }
 
     // Words, splitting letter/digit boundaries too ("PROJECT1" -> PROJECT, 1).
@@ -513,9 +656,29 @@ final class BulkScheduleParser
         if (!is_string($v)) {
             return null;
         }
-        $s = strtolower(trim($v));
+        $s = strtolower(trim(str_replace("\u{00A0}", ' ', $v)));
+        // "12:00 noon" / "12 noon" mean midday; "12:00nn" is the form's own
+        // shorthand for it.
+        $s = preg_replace('/\bnoon\b/', 'pm', $s) ?? $s;
         $s = str_replace('nn', 'pm', $s);
-        if (!preg_match('/^(\d{1,2}):(\d{2})\s*(am|pm)?$/', $s, $m)) {
+        $s = trim($s);
+        // "7am" / "7 pm" (no minutes).
+        if (preg_match('/^(\d{1,2})\s*(am|pm)$/', $s, $m)) {
+            $h = (int) $m[1];
+            if ($h < 1 || $h > 12) {
+                return null;
+            }
+            if ($m[2] === 'pm' && $h < 12) {
+                $h += 12;
+            } elseif ($m[2] === 'am' && $h === 12) {
+                $h = 0;
+            }
+            return sprintf('%02d:00', $h);
+        }
+        // "07.00am" (dot separator) and "07:00:00" (seconds) are the same
+        // time as "07:00am".
+        $s = str_replace('.', ':', $s);
+        if (!preg_match('/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?$/', $s, $m)) {
             return null;
         }
         $h = (int) $m[1];
@@ -523,9 +686,9 @@ final class BulkScheduleParser
         if ($min > 59 || $h > 23) {
             return null;
         }
-        if ($m[3] === 'pm' && $h < 12) {
+        if (($m[3] ?? '') === 'pm' && $h < 12) {
             $h += 12;
-        } elseif ($m[3] === 'am' && $h === 12) {
+        } elseif (($m[3] ?? '') === 'am' && $h === 12) {
             $h = 0;
         }
         return sprintf('%02d:%02d', $h, $min);

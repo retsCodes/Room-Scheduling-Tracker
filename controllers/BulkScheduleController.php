@@ -112,6 +112,7 @@ final class BulkScheduleController
             'preview' => $preview,
             'organizer' => $this->resolveOrganizer($preview['instructor'] ?? null),
             'startDate' => $preview['effectivity_date'] ?? date('Y-m-d'),
+            'rooms' => $this->rooms->all(null, true),
         ]);
     }
 
@@ -123,9 +124,35 @@ final class BulkScheduleController
             redirect('batches/upload');
         }
         $preview = $_SESSION[self::SESSION_KEY] ?? null;
-        if ($preview === null || empty($preview['rows'])) {
+        if ($preview === null) {
             flash('error', 'Nothing to create — upload an Excel file first.');
             redirect('batches/upload');
+        }
+        // Skipped rows the user remapped to a room that exists are created
+        // too; the rest stay skipped and are kept on the batch for retry.
+        $toCreate = $preview['rows'] ?? [];
+        $remainingSkipped = [];
+        $remapped = 0;
+        $activeRooms = $this->rooms->all(null, true);
+        $activeById = [];
+        foreach ($activeRooms as $r) {
+            $activeById[(int) $r['room_id']] = $r;
+        }
+        $remap = $_POST['remap'] ?? [];
+        foreach ($preview['skipped'] ?? [] as $i => $entry) {
+            $roomId = isset($remap[$i]) ? (int) $remap[$i] : 0;
+            if (($entry['kind'] ?? '') === 'missing_room' && $roomId > 0 && isset($activeById[$roomId])) {
+                $entry['room_id'] = $roomId;
+                $entry['room_name'] = $activeById[$roomId]['room_name'];
+                $toCreate[] = $entry;
+                $remapped++;
+            } else {
+                $remainingSkipped[] = $entry;
+            }
+        }
+        if (empty($toCreate)) {
+            flash('error', 'Nothing to create — pick a room for at least one skipped row, or upload a file whose rooms exist.');
+            redirect('batches/preview');
         }
         $organizer = $this->resolveOrganizer($preview['instructor'] ?? null);
         $startDate = $preview['effectivity_date'] ?? date('Y-m-d');
@@ -136,41 +163,9 @@ final class BulkScheduleController
                 'uploaded_by' => Auth::id(),
                 'source_filename' => $filename,
                 'instructor_name' => $organizer['display'],
+                'skipped_json' => empty($remainingSkipped) ? null : json_encode($remainingSkipped),
             ]);
-            $created = 0;
-            $conflictCount = 0;
-            foreach ($preview['rows'] as $row) {
-                $data = [
-                    'organizer_id' => $organizer['organizer_id'],
-                    'organizer_text' => $organizer['organizer_text'],
-                    'organizer_ids' => $organizer['organizer_ids'],
-                    'room_id' => (int) $row['room_id'],
-                    'schedule_title' => (string) $row['title'],
-                    'schedule_description' => 'Bulk upload from ' . $filename,
-                    'section' => $row['section'] ?? null,
-                    'recurrence_type' => 'weekly',
-                    'start_date' => $startDate,
-                    'end_date' => null,
-                    'start_time' => (string) $row['start_time'],
-                    'end_time' => (string) $row['end_time'],
-                    'schedule_status' => 'active',
-                    'days' => $row['days'],
-                    'batch_id' => $batchId,
-                ];
-                // Check conflicts over the same 90-day window generate()
-                // will materialise, so the count matches what gets created.
-                $from = new \DateTimeImmutable($startDate);
-                $to = $from->modify('+' . (RecurrenceService::GENERATION_DAYS - 1) . ' days');
-                $dates = $this->recurrence->datesFor(
-                    $data + ['schedule_id' => 0],
-                    $from,
-                    $to
-                );
-                $conflictCount += count($this->availability->checkSeries($data, $dates));
-                $id = $this->schedules->create($data);
-                $this->recurrence->generate($this->schedules->find($id));
-                $created++;
-            }
+            [$created, $conflictCount] = $this->createFromRows($toCreate, $organizer, $startDate, $batchId, $filename);
             $this->db->commit();
         } catch (\Throwable $e) {
             $this->db->rollback();
@@ -179,14 +174,155 @@ final class BulkScheduleController
         }
         unset($_SESSION[self::SESSION_KEY]);
         $msg = 'Created ' . $created . ' schedule(s) from ' . $filename . '.';
-        if (!empty($preview['skipped'])) {
-            $msg .= ' ' . count($preview['skipped']) . ' row(s) were skipped.';
+        if ($remapped > 0) {
+            $msg .= ' ' . $remapped . ' skipped row(s) were created in the rooms you picked.';
+        }
+        if (!empty($remainingSkipped)) {
+            $rooms = array_values(array_unique(array_map(fn ($s) => (string) ($s['room_name'] ?? ''), array_filter($remainingSkipped, fn ($s) => ($s['kind'] ?? '') === 'missing_room'))));
+            $msg .= ' ' . count($remainingSkipped) . ' row(s) still skipped'
+                . ($rooms ? ' (rooms: ' . implode(', ', $rooms) . ')' : '')
+                . ($this->batches->hasSkippedColumn()
+                    ? ' — create the rooms, then retry them from the group page.'
+                    : ' — create the rooms and upload the file again to add them.');
         }
         if ($conflictCount > 0) {
             $msg .= ' ' . $conflictCount . ' occurrence(s) overlap existing bookings — an admin can confirm which one goes ahead.';
         }
         flash('success', $msg);
         redirect('batches/' . $batchId);
+    }
+
+    // Retry the rows a batch skipped once their rooms exist. Re-checks each
+    // skipped row against the rooms in the system now and creates the ones
+    // that resolve; the rest stay on the batch for another retry.
+    public function retrySkipped(int $id): void
+    {
+        Auth::requireCanBook();
+        if (!is_post() || !verify_csrf()) {
+            flash('error', 'Invalid request.');
+            redirect('batches/' . $id);
+        }
+        $batch = $this->batches->find($id);
+        if ($batch === null) {
+            flash('error', 'Upload group not found.');
+            redirect('batches');
+        }
+        if (!$this->batches->canManage($batch, Auth::id(), Auth::isAdmin())) {
+            flash('error', 'Only the uploader or an admin can retry skipped rows.');
+            redirect('batches/' . $id);
+        }
+        $skipped = $batch['skipped'] ?? [];
+        $missing = array_values(array_filter($skipped, fn ($e) => ($e['kind'] ?? '') === 'missing_room'));
+        if (empty($missing)) {
+            flash('error', 'Nothing to retry — no skipped rows are waiting on a room.');
+            redirect('batches/' . $id);
+        }
+        $rooms = $this->rooms->all(null, true);
+        $toCreate = [];
+        $remaining = [];
+        foreach ($missing as $entry) {
+            $room = BulkScheduleParser::matchRoomName((string) $entry['room_name'], $rooms);
+            if ($room !== null && !empty($entry['days']) && !empty($entry['start_time']) && !empty($entry['end_time'])) {
+                $entry['room_id'] = (int) $room['room_id'];
+                $entry['room_name'] = $room['room_name'];
+                $toCreate[] = $entry;
+            } else {
+                $remaining[] = $entry;
+            }
+        }
+        foreach ($skipped as $entry) {
+            if (($entry['kind'] ?? '') !== 'missing_room') {
+                $remaining[] = $entry;
+            }
+        }
+        if (empty($toCreate)) {
+            $names = array_values(array_unique(array_map(fn ($s) => (string) $s['room_name'], $missing)));
+            flash('error', 'Those rooms still do not exist (' . implode(', ', $names) . ') — create them first, then retry.');
+            redirect('batches/' . $id);
+        }
+        // Same organizer and start date as the schedules already in the
+        // group, so the retried ones match.
+        $existing = $this->schedules->all(['batch_id' => $id]);
+        if (!empty($existing)) {
+            $startDate = min(array_column($existing, 'start_date'));
+            $first = $existing[0];
+            $organizer = [
+                'organizer_id' => (int) $first['organizer_id'],
+                'organizer_text' => $first['organizer_text'] ?? null,
+                'organizer_ids' => $this->schedules->organizerUserIds((int) $first['schedule_id']),
+            ];
+        } else {
+            $startDate = date('Y-m-d');
+            $organizer = [
+                'organizer_id' => Auth::id(),
+                'organizer_text' => $batch['instructor_name'] ?? null,
+                'organizer_ids' => [],
+            ];
+        }
+        $this->db->begin();
+        try {
+            [$created, $conflictCount] = $this->createFromRows($toCreate, $organizer, $startDate, $id, (string) $batch['source_filename']);
+            $this->batches->updateSkipped($id, $remaining);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollback();
+            flash('error', 'Could not retry the skipped rows: ' . $e->getMessage());
+            redirect('batches/' . $id);
+        }
+        $msg = 'Created ' . $created . ' schedule(s) from the skipped rows.';
+        if (!empty($remaining)) {
+            $names = array_values(array_unique(array_map(fn ($s) => (string) ($s['room_name'] ?? ''), array_filter($remaining, fn ($s) => ($s['kind'] ?? '') === 'missing_room'))));
+            $msg .= ' ' . count($remaining) . ' row(s) still skipped'
+                . ($names ? ' (rooms: ' . implode(', ', $names) . ')' : '')
+                . '.';
+        }
+        if ($conflictCount > 0) {
+            $msg .= ' ' . $conflictCount . ' occurrence(s) overlap existing bookings — an admin can confirm which one goes ahead.';
+        }
+        flash('success', $msg);
+        redirect('batches/' . $id);
+    }
+
+    // Create schedules from parsed rows (preview rows, remapped skipped
+    // rows, or retried skipped rows) inside the caller's transaction.
+    // Returns [created count, overlapping occurrence count].
+    private function createFromRows(array $rows, array $organizer, string $startDate, int $batchId, string $filename): array
+    {
+        $created = 0;
+        $conflictCount = 0;
+        foreach ($rows as $row) {
+            $data = [
+                'organizer_id' => $organizer['organizer_id'],
+                'organizer_text' => $organizer['organizer_text'],
+                'organizer_ids' => $organizer['organizer_ids'],
+                'room_id' => (int) $row['room_id'],
+                'schedule_title' => (string) $row['title'],
+                'schedule_description' => 'Bulk upload from ' . $filename,
+                'section' => $row['section'] ?? null,
+                'recurrence_type' => 'weekly',
+                'start_date' => $startDate,
+                'end_date' => null,
+                'start_time' => (string) $row['start_time'],
+                'end_time' => (string) $row['end_time'],
+                'schedule_status' => 'active',
+                'days' => $row['days'],
+                'batch_id' => $batchId,
+            ];
+            // Check conflicts over the same 90-day window generate()
+            // will materialise, so the count matches what gets created.
+            $from = new \DateTimeImmutable($startDate);
+            $to = $from->modify('+' . (RecurrenceService::GENERATION_DAYS - 1) . ' days');
+            $dates = $this->recurrence->datesFor(
+                $data + ['schedule_id' => 0],
+                $from,
+                $to
+            );
+            $conflictCount += count($this->availability->checkSeries($data, $dates));
+            $id = $this->schedules->create($data);
+            $this->recurrence->generate($this->schedules->find($id));
+            $created++;
+        }
+        return [$created, $conflictCount];
     }
 
     public function show(int $id): void

@@ -8,13 +8,22 @@
   <p><strong>Starts:</strong> <?= e($startDate) ?> (the file's effectivity date; open-ended — set an end date on a schedule to close it)</p>
   <p class="muted">These become weekly recurring schedules. Overlaps with existing bookings are allowed, as usual — an admin confirms which one goes ahead.</p>
 </div>
-<?php if (empty($preview['rows'])): ?>
-  <p class="muted">The file was read, but none of its class blocks could be turned into a schedule yet — see the skipped rows below for why.</p>
-  <?php $missing = 0; foreach ($preview['skipped'] as $s) { if (str_contains($s['reason'], 'does not exist in the system')) $missing++; } ?>
-  <?php if ($missing > 0): ?>
-  <p><strong><?= $missing ?> row(s) were skipped because the room does not exist in the system yet.</strong> Import the floor maps for those rooms first (or create the rooms), then upload the file again — the rest of the file already reads fine.</p>
-  <?php endif; ?>
-<?php else: ?>
+<?php
+$missing = array_values(array_filter($preview['skipped'] ?? [], fn ($s) => ($s['kind'] ?? '') === 'missing_room'));
+$remappable = count($missing);
+$missingRooms = [];
+foreach ($missing as $s) {
+    $missingRooms[(string) $s['room_name']] = ($missingRooms[(string) $s['room_name']] ?? 0) + 1;
+}
+$canCreate = !empty($preview['rows']) || $remappable > 0;
+?>
+<?php if (!empty($missingRooms)): ?>
+<div class="card" style="border-color:#fca5a5;background:#fef2f2">
+  <p><strong>Rooms not found: <?= e(implode(', ', array_map(fn ($name, $n) => $name . ' (' . $n . ' row' . ($n > 1 ? 's' : '') . ')', array_keys($missingRooms), array_values($missingRooms)))) ?></strong></p>
+  <p class="muted">The rows below were skipped because those rooms do not exist in the system yet. Pick an existing room for a row to create it now, or create the missing rooms (import the floor maps) and retry the rows later from the group page — they are kept with the group when you confirm.</p>
+</div>
+<?php endif; ?>
+<?php if (!empty($preview['rows'])): ?>
 <h2><?= count($preview['rows']) ?> schedule(s) will be created</h2>
 <table class="table card">
   <thead><tr><th>Title</th><th>Section</th><th class="nowrap">Days</th><th class="nowrap">Time</th><th>Room</th><th>Note</th></tr></thead>
@@ -31,22 +40,43 @@
   <?php endforeach; ?>
   </tbody>
 </table>
-<form method="post" action="<?= url('batches/confirm') ?>">
+<?php endif; ?>
+<?php if ($canCreate): ?><form method="post" action="<?= url('batches/confirm') ?>">
   <?= csrf_field() ?>
-  <button class="btn btn-primary" type="submit">Create <?= count($preview['rows']) ?> schedule(s)</button>
-</form>
 <?php endif; ?>
 <?php if (!empty($preview['skipped'])): ?>
 <h2><?= count($preview['skipped']) ?> row(s) skipped</h2>
 <table class="table card">
-  <thead><tr><th>Row</th><th>Reason</th></tr></thead>
+  <thead><tr><th>Schedule</th><th class="nowrap">Days</th><th class="nowrap">Time</th><th>Room in file</th><th>Reason</th><?php if ($remappable > 0): ?><th>Use room instead</th><?php endif; ?></tr></thead>
   <tbody>
-  <?php foreach ($preview['skipped'] as $s): ?>
+  <?php foreach ($preview['skipped'] as $i => $s): ?>
     <tr>
-      <td data-label="Row"><?= e($s['source']) ?></td>
+      <td data-label="Schedule"><?= e($s['title'] !== '' ? $s['title'] : '—') ?><?php if (!empty($s['section'])): ?> <span class="badge badge-blue"><?= e($s['section']) ?></span><?php endif; ?></td>
+      <td data-label="Days" class="nowrap"><?= e($s['days_label'] ?? '—') ?></td>
+      <td data-label="Time" class="nowrap"><?= ($s['start_time'] ?? '') !== '' ? e($s['start_time']) . '–' . e($s['end_time']) : '—' ?></td>
+      <td data-label="Room in file"><?= e($s['room_name'] !== '' ? $s['room_name'] : '—') ?></td>
       <td data-label="Reason"><?= e($s['reason']) ?></td>
+      <?php if ($remappable > 0): ?>
+      <td data-label="Use room instead">
+        <?php if (($s['kind'] ?? '') === 'missing_room' && $canCreate): ?>
+        <select name="remap[<?= (int) $i ?>]">
+          <option value="">Keep skipped</option>
+          <?php foreach ($rooms as $r): ?>
+          <option value="<?= (int) $r['room_id'] ?>"><?= e($r['room_name']) ?></option>
+          <?php endforeach; ?>
+        </select>
+        <?php else: ?>—<?php endif; ?>
+      </td>
+      <?php endif; ?>
     </tr>
   <?php endforeach; ?>
   </tbody>
 </table>
+<?php endif; ?>
+<?php if ($canCreate): ?>
+  <button class="btn btn-primary" type="submit"><?= !empty($preview['rows']) ? 'Create ' . count($preview['rows']) . ' schedule(s)' : 'Create remapped schedule(s)' ?></button>
+  <?php if ($remappable > 0): ?><p class="muted">Rows you remap above are created too. Rows left skipped are kept with the group, so you can retry them once their rooms exist.</p><?php endif; ?>
+</form>
+<?php else: ?>
+  <p class="muted">The file was read, but none of its class blocks could be turned into a schedule yet — see the skipped rows above for why.</p>
 <?php endif; ?>

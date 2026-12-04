@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS tblScheduleBatches (
   uploaded_by     INT UNSIGNED NOT NULL,
   source_filename VARCHAR(255) NOT NULL,
   instructor_name VARCHAR(255) NULL,
+  skipped_json    TEXT NULL,
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (batch_id),
   CONSTRAINT fk_batches_uploader FOREIGN KEY (uploaded_by)

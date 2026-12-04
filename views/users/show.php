@@ -16,3 +16,6 @@
   <p class="muted">Admin accounts cannot be deleted.</p>
   <?php endif; ?>
 </div>
+
+<h2>Schedules handled by <?= e($user['username']) ?></h2>
+<?php require __DIR__ . '/../schedules/_handled_table.php'; ?>

@@ -4,11 +4,12 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Auth;
+use App\Models\Schedule;
 use App\Models\User;
 
 final class UserController
 {
-    public function __construct(private User $users) {}
+    public function __construct(private User $users, private Schedule $schedules) {}
 
     public function index(): void
     {
@@ -24,7 +25,7 @@ final class UserController
             flash('error', 'User not found.');
             redirect('users');
         }
-        view('users/show', ['title' => $user['username'], 'user' => $user, 'layout' => 'admin']);
+        view('users/show', ['title' => $user['username'], 'user' => $user, 'layout' => 'admin', 'handled' => $this->schedules->handledBy($id)]);
     }
 
     public function edit(int $id): void

@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Core\Auth;
 use App\Core\BlobStorage;
+use App\Models\Schedule;
 use App\Models\User;
 
 
@@ -13,7 +14,7 @@ final class ProfileController
     private const AVATAR_DIR = 'uploads/profiles';
     private const AVATAR_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
 
-    public function __construct(private User $users) {}
+    public function __construct(private User $users, private Schedule $schedules) {}
 
     public function show(): void
     {
@@ -23,7 +24,7 @@ final class ProfileController
             Auth::logout();
             redirect('login');
         }
-        view('profile/show', ['title' => 'My Profile', 'user' => $user]);
+        view('profile/show', ['title' => 'My Profile', 'user' => $user, 'handled' => $this->schedules->handledBy((int) Auth::id())]);
     }
 
     public function update(): void

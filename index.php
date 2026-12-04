@@ -113,8 +113,8 @@ $scheduleCtl = new ScheduleController($db, $schedules, $occurrences, $exceptions
 $bulkCtl     = new BulkScheduleController($db, $batches, $schedules, $rooms, $recurrence, $availability, $users);
 $occCtl      = new OccurrenceController($occurrences);
 $availCtl    = new AvailabilityController($availability, $rooms, $maps);
-$userCtl     = new UserController($users);
-$profileCtl  = new ProfileController($users);
+$userCtl     = new UserController($users, $schedules);
+$profileCtl  = new ProfileController($users, $schedules);
 
 
 
@@ -265,6 +265,8 @@ try {
         $bulkCtl->destroy((int) $p['id']);
     } elseif (($p = $match($segments, 'batches/{id}/remove/{scheduleId}')) && $isPost) {
         $bulkCtl->remove((int) $p['id'], (int) $p['scheduleId']);
+    } elseif (($p = $match($segments, 'batches/{id}/retry-skipped')) && $isPost) {
+        $bulkCtl->retrySkipped((int) $p['id']);
     } elseif ($path === 'occurrences' && !$isPost) {
         $occCtl->index();
     } elseif (($p = $match($segments, 'occurrences/{id}/status')) && $isPost) {

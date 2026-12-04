@@ -40,6 +40,11 @@
 </div>
 
 <section class="card">
+  <h2>Schedules you handle</h2>
+  <?php $handledEmpty = 'You do not handle any schedules yet.'; require __DIR__ . '/../schedules/_handled_table.php'; ?>
+</section>
+
+<section class="card">
   <h2>Change password</h2>
   <form method="post" action="<?= url('profile/password') ?>" class="form">
     <?= csrf_field() ?>

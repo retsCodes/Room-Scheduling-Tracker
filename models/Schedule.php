@@ -324,6 +324,38 @@ final class Schedule
         return self::attachDisplayOrganizers($this->db, $rows);
     }
 
+    // Schedules this user handles: they created it (organizer_id) or are a
+    // listed organizer account on it. Shown on the admin's user view and on
+    // the user's own profile. Until migration 006 runs there is no
+    // organizers table, so only the creator matches.
+    public function handledBy(int $userId): array
+    {
+        $lastDate = self::lastDateExpr();
+        $today = date('Y-m-d');
+        $sql = 'SELECT s.*, r.room_name, m.map_name, u.username AS organizer_name,
+                       CASE WHEN ' . $lastDate . ' IS NOT NULL AND ' . $lastDate . ' < ? THEN 1 ELSE 0 END AS is_finished
+                FROM tblSchedules s
+                JOIN tblRooms r ON r.room_id = s.room_id
+                JOIN tblMaps m ON m.map_id = r.map_id
+                JOIN tblUsers u ON u.user_id = s.organizer_id';
+        $params = [$today];
+        if (self::organizersTableExists($this->db)) {
+            $sql .= ' WHERE (s.organizer_id = ? OR EXISTS (
+                          SELECT 1 FROM tblScheduleOrganizers so
+                          WHERE so.schedule_id = s.schedule_id AND so.user_id = ?))';
+            $params[] = $userId;
+            $params[] = $userId;
+        } else {
+            $sql .= ' WHERE s.organizer_id = ?';
+            $params[] = $userId;
+        }
+        $rows = $this->db->all($sql . ' ORDER BY s.start_date DESC, s.start_time', $params);
+        foreach ($rows as &$row) {
+            $row['days'] = $this->days((int) $row['schedule_id']);
+        }
+        return self::attachDisplayOrganizers($this->db, $rows);
+    }
+
     
     public function days(int $scheduleId): array
     {

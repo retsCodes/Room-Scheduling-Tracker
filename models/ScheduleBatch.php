@@ -10,15 +10,62 @@ use App\Core\Database;
 // so the whole group can be viewed, edited and deleted together.
 final class ScheduleBatch
 {
+    private static ?bool $hasSkipped = null;
+
     public function __construct(private Database $db) {}
 
     public function create(array $data): int
     {
-        $this->db->run(
-            'INSERT INTO tblScheduleBatches (uploaded_by, source_filename, instructor_name) VALUES (?, ?, ?)',
-            [$data['uploaded_by'], $data['source_filename'], $data['instructor_name'] ?? null]
-        );
+        if ($this->hasSkippedColumn() && array_key_exists('skipped_json', $data)) {
+            $this->db->run(
+                'INSERT INTO tblScheduleBatches (uploaded_by, source_filename, instructor_name, skipped_json) VALUES (?, ?, ?, ?)',
+                [$data['uploaded_by'], $data['source_filename'], $data['instructor_name'] ?? null, $data['skipped_json']]
+            );
+        } else {
+            $this->db->run(
+                'INSERT INTO tblScheduleBatches (uploaded_by, source_filename, instructor_name) VALUES (?, ?, ?)',
+                [$data['uploaded_by'], $data['source_filename'], $data['instructor_name'] ?? null]
+            );
+        }
         return (int) $this->db->lastInsertId();
+    }
+
+    // Rows the upload skipped, kept on the batch (migration 008) so they
+    // can be retried once their rooms exist. Until the migration runs the
+    // column is absent and skipped rows are simply not stored.
+    public function hasSkippedColumn(): bool
+    {
+        if (self::$hasSkipped !== null) {
+            return self::$hasSkipped;
+        }
+        try {
+            if ($this->db->driver() === 'sqlite') {
+                $cols = $this->db->all('PRAGMA table_info(tblScheduleBatches)');
+                self::$hasSkipped = (bool) array_filter(
+                    $cols, fn ($c) => ($c['name'] ?? '') === 'skipped_json'
+                );
+            } else {
+                self::$hasSkipped = $this->db->one(
+                    "SELECT COUNT(*) AS c FROM INFORMATION_SCHEMA.COLUMNS
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tblScheduleBatches'
+                       AND COLUMN_NAME = 'skipped_json'"
+                )['c'] > 0;
+            }
+        } catch (\Throwable) {
+            self::$hasSkipped = false;
+        }
+        return self::$hasSkipped;
+    }
+
+    public function updateSkipped(int $id, array $skipped): void
+    {
+        if (!$this->hasSkippedColumn()) {
+            return;
+        }
+        $this->db->run(
+            'UPDATE tblScheduleBatches SET skipped_json = ? WHERE batch_id = ?',
+            [empty($skipped) ? null : json_encode($skipped), $id]
+        );
     }
 
     public function find(int $id): ?array
@@ -33,7 +80,19 @@ final class ScheduleBatch
             return null;
         }
         $row['schedule_count'] = $this->countSchedules($id);
+        $row['skipped'] = self::decodeSkipped($row['skipped_json'] ?? null);
         return $row;
+    }
+
+    // The stored skipped rows, as an array (empty when none were stored or
+    // the column predates migration 008).
+    public static function decodeSkipped(mixed $json): array
+    {
+        if (!is_string($json) || trim($json) === '') {
+            return [];
+        }
+        $decoded = json_decode($json, true);
+        return is_array($decoded) ? $decoded : [];
     }
 
     // Batches the user may see: admins see all; everyone else sees batches
