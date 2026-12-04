@@ -1,6 +1,6 @@
 <div class="page-head">
   <h1>Schedules</h1>
-  <?php if (\App\Core\Auth::canBook()): ?><a class="btn btn-primary" href="<?= url('schedules/create') ?>">+ New schedule</a><?php endif; ?>
+  <?php if (\App\Core\Auth::canBook()): ?><div style="display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn" href="<?= url('batches/upload') ?>">📥 Bulk upload</a><a class="btn btn-primary" href="<?= url('schedules/create') ?>">+ New schedule</a></div><?php endif; ?>
 </div>
 <form method="get" action="<?= url('schedules') ?>" class="card form">
   <div class="grid-2">
