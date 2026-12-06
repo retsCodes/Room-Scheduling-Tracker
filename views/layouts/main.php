@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 <?php $assetVer = function (string $rel): string { $p = dirname(__DIR__, 2) . '/' . $rel; return url($rel) . '?v=' . (is_file($p) ? (string) filemtime($p) : '1'); }; ?>
 <link rel="stylesheet" href="<?= $assetVer('assets/css/style.css') ?>">
+<link rel="icon" type="image/png" href="<?= $assetVer('assets/img/logo.png') ?>">
 </head>
 <body>
 <?php

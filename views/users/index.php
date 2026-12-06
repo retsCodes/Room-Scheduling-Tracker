@@ -1,3 +1,16 @@
+<?php
+/**
+ * Variables passed in by UserController::index() via view(), which
+ * extract()s them — Intelephense can't see that, so declare them here
+ * to clear the "undefined variable" warnings (the page works fine).
+ *
+ * @var array<int, array<string, mixed>> $users
+ * @var string[] $sections
+ * @var string[] $orgs
+ * @var array<string, string> $filters
+ * @var array<string, mixed> $pagination
+ */
+?>
 <h1>Users</h1>
 <p class="muted">Admin only. New accounts register as students; change roles here.</p>
 <form method="get" action="<?= url('users') ?>" class="card form">
